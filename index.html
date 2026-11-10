@@ -1,0 +1,713 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#101116">
+  <meta name="description" content="دانشنامه علمی و تعاملی RAG، امبدینگ، ریاضیات برداری، پایگاه داده برداری، HNSW و Jev با مطالعه موردی حس‌کافه">
+  <title>دانشنامه علمی RAG، بردارها و Jev | مطالعه موردی حس‌کافه</title>
+  <style>
+    :root { color-scheme:dark; --canvas:#0c0e12; --sidebar:#101217; --surface:#151820; --surface-2:#1b1e26; --surface-3:#222630; --ink:#f6f1e9; --sub:#c0b9af; --muted:#96969c; --line:#30313a; --accent:#e4ba7c; --accent-deep:#a87a42; --accent-veil:rgba(228,186,124,.09); --teal:#8bd4c1; --violet:#bcb1f0; --danger:#eea39c; --shadow:0 22px 70px rgba(0,0,0,.19); --sidebar-w:282px; --content-w:1080px; --radius:19px }
+    :root[data-theme="light"] { color-scheme:light; --canvas:#f8f6f2; --sidebar:#f3efe8; --surface:#fffdfa; --surface-2:#f8f5ef; --surface-3:#efebe5; --ink:#282726; --sub:#504c47; --muted:#79746c; --line:#e5ddd1; --accent:#88602f; --accent-deep:#9c6e36; --accent-veil:rgba(145,98,45,.07); --teal:#146b57; --violet:#7362a3; --danger:#b24141; --shadow:0 20px 55px rgba(78,49,17,.075) }
+    *,*::before,*::after { box-sizing:border-box }
+    html { scroll-behavior:smooth }
+    body { margin:0; min-height:100vh; color:var(--ink); background:var(--canvas); font-family:'Vazirmatn',Tahoma,'Segoe UI',sans-serif; font-size:15px; line-height:1.9; -webkit-font-smoothing:antialiased }
+    body::before { content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; background:radial-gradient(ellipse 55% 36% at 37% -9%,rgba(193,138,78,.085),transparent),radial-gradient(ellipse 25% 42% at 95% 85%,rgba(70,117,107,.045),transparent) }
+    button,input,select,textarea { font:inherit }
+    button { cursor:pointer }
+    a { color:var(--accent); text-underline-offset:4px }
+    a:hover { text-decoration-thickness:2px }
+    :focus-visible { outline:2px solid var(--teal); outline-offset:3px }
+    ::selection { background:var(--accent); color:var(--canvas) }
+    .sr-only { position:absolute!important; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0 }
+    .app-shell { min-height:100vh }
+    .sidebar { position:fixed; right:0; top:0; bottom:0; z-index:40; width:var(--sidebar-w); background:var(--sidebar); border-left:1px solid var(--line); display:flex; flex-direction:column; padding:26px 17px 18px; overflow-y:auto; scrollbar-width:thin }
+    .brand { display:flex; gap:13px; align-items:center; padding:4px 10px 25px; border-bottom:1px solid var(--line) }
+    .brand-icon { width:46px;height:46px;flex-shrink:0;display:grid;place-items:center; border:1px solid rgba(228,186,124,.35); border-radius:15px; background:linear-gradient(145deg,rgba(224,168,102,.24),rgba(224,168,102,.035)); color:var(--accent) }
+    .brand-icon svg { width:26px;height:26px }
+    .brand h1 { margin:0; font-size:18px;line-height:1.5; letter-spacing:-.5px;font-weight:900 }
+    .brand span { display:block; font-size:11px; color:var(--muted); font-weight:500; margin-top:2px }
+    .menu-label { margin:25px 12px 11px; color:var(--muted); font-size:10px; font-weight:800; letter-spacing:1.5px }
+    .side-nav { display:grid; gap:4px }
+    .nav-item { border:1px solid transparent; background:transparent; width:100%; text-align:right; color:var(--sub); border-radius:11px; padding:10px 11px; display:flex; align-items:center; gap:11px; line-height:1.5; font-size:12.7px; font-weight:600; transition:background .2s,color .2s,border-color .2s }
+    .nav-item:hover { background:var(--surface-2); color:var(--ink) }
+    .nav-item[aria-current="page"] { background:var(--accent-veil); border-color:rgba(228,186,124,.24); color:var(--accent) }
+    .nav-number { font:700 11px/1.3 'Segoe UI',sans-serif; color:var(--muted); display:grid;place-items:center; width:26px;height:26px;border-radius:8px; border:1px solid var(--line); flex-shrink:0; direction:ltr }
+    .nav-item[aria-current="page"] .nav-number { color:var(--accent); border-color:rgba(228,186,124,.25) }
+    .nav-title { flex:1 }
+    .nav-done { font-size:12px;color:var(--teal); min-width:12px;text-align:center }
+    .sidebar-bottom { margin-top:auto; padding:25px 10px 0 }
+    .sidebar-progress { border-top:1px solid var(--line); padding-top:19px }
+    .between { display:flex;justify-content:space-between;align-items:center;gap:10px }
+    .sidebar-progress span { color:var(--muted);font-size:11.5px }
+    .sidebar-progress b { color:var(--accent);font-size:12px;direction:ltr }
+    .progress-track { height:5px;background:var(--surface-3);border-radius:50px;overflow:hidden;margin-top:12px }
+    .progress-fill { width:0%;height:100%;background:linear-gradient(90deg,var(--accent-deep),var(--accent));border-radius:50px;transition:width .3s }
+    .sidebar-foot {font-size:10.5px; color:var(--muted);margin-top:19px;line-height:1.75}
+    .app-main { margin-right:var(--sidebar-w);min-width:0 }
+    .topbar { height:76px; position:sticky;top:0;z-index:25;display:flex;align-items:center;justify-content:space-between;gap:15px; padding:0 clamp(20px,4vw,65px);border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--canvas) 93%,transparent);backdrop-filter:blur(17px) }
+    .topbar-left,.topbar-right {display:flex;align-items:center;gap:12px}
+    .overline { font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.3px }
+    .topbar-heading { font-size:13px;font-weight:800;color:var(--sub) }
+    .sep {width:1px;height:17px;background:var(--line)}
+    .icon-btn,.utility-btn { border:1px solid var(--line); background:var(--surface); color:var(--sub); border-radius:11px;display:inline-flex;align-items:center;justify-content:center; gap:8px; height:38px;padding:0 12px;font-size:12px;font-weight:700;white-space:nowrap }
+    .icon-btn {width:38px;padding:0}
+    .icon-btn:hover,.utility-btn:hover { color:var(--accent);border-color:var(--accent-deep) }
+    .icon-btn svg,.utility-btn svg {width:17px;height:17px;flex-shrink:0}
+    .short-key {border:1px solid var(--line);border-radius:4px;font:600 10px 'Segoe UI',sans-serif;padding:1px 5px;color:var(--muted);direction:ltr}
+    .mobile-menu {display:none}
+    .page-container {max-width:calc(var(--content-w) + 110px); padding:47px clamp(20px,4vw,65px) 85px; margin:0 auto }
+    .chapter[hidden] { display:none!important }
+    .chapter { animation:appear .34s ease-out both }
+    @keyframes appear { from {opacity:0;transform:translateY(9px)} to {opacity:1;transform:translateY(0)} }
+    .eyebrow {color:var(--accent);font-weight:800; font-size:11px;letter-spacing:1.1px;display:flex;align-items:center;gap:8px;margin-bottom:12px}
+    .eyebrow::before {content:"";height:1px;width:22px;background:var(--accent)}
+    h2.page-title {font-size:clamp(27px,3.3vw,45px); line-height:1.55;letter-spacing:-1.4px;font-weight:900;margin:0 0 17px;max-width:900px}
+    .lead { color:var(--sub);font-size:clamp(14px,1.4vw,17px);line-height:2.12;max-width:800px;margin:0 0 29px }
+    h3 {font-size:clamp(19px,2vw,24px);font-weight:900;letter-spacing:-.6px;margin:39px 0 14px;color:var(--ink);line-height:1.6}
+    h4 { font-size:15.5px;font-weight:800;line-height:1.6;margin:0 0 9px }
+    p { color:var(--sub);margin:0 0 15px }
+    p:last-child {margin-bottom:0}
+    strong {color:var(--ink)}
+    .section-lead { max-width:780px;margin-bottom:21px }
+    .hero { border:1px solid rgba(228,186,124,.26); background:linear-gradient(130deg,rgba(204,147,82,.10),transparent 54%),var(--surface);padding:clamp(23px,4.6vw,46px); border-radius:25px;position:relative;overflow:hidden;box-shadow:var(--shadow) }
+    .hero::after {content:"";position:absolute;left:-104px;top:-115px;width:310px;height:310px;border:1px solid rgba(228,186,124,.11);border-radius:50%;box-shadow:0 0 0 43px rgba(228,186,124,.035),0 0 0 93px rgba(228,186,124,.018);pointer-events:none}
+    .hero-inner {position:relative;z-index:1;max-width:800px}
+    .hero-title {font-weight:900;font-size:clamp(31px,4.4vw,55px);line-height:1.48;letter-spacing:-1.7px;margin:9px 0 18px}
+    .hero-title em {font-style:normal;color:var(--accent)}
+    .hero .lead {margin:0; max-width:720px}
+    .hero-kicker {font-size:11px;font-weight:800;letter-spacing:.6px;color:var(--teal)}
+    .hero-actions {display:flex;gap:10px;flex-wrap:wrap;margin-top:27px}
+    .primary-btn,.secondary-btn {display:inline-flex;gap:10px;align-items:center;justify-content:center;border-radius:11px;padding:11px 20px;font-weight:800;font-size:12.5px;border:1px solid transparent;min-height:43px;text-decoration:none}
+    .primary-btn {background:var(--accent);color:#23170d;border-color:var(--accent)}
+    .primary-btn:hover {background:#f5ca93;color:#23170d}
+    .secondary-btn {background:var(--surface-2);border-color:var(--line);color:var(--ink)}
+    .secondary-btn:hover {border-color:var(--accent);color:var(--accent)}
+    .metrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:20px}
+    .metric {border:1px solid var(--line);background:var(--surface);border-radius:15px;padding:19px 21px}
+    .metric b {display:block;color:var(--accent);font:800 29px/1.25 'Segoe UI','Vazirmatn',sans-serif;direction:ltr;text-align:right}
+    .metric span {color:var(--muted);font-size:11.5px;font-weight:600}
+    .panel,.card,.code-panel {border:1px solid var(--line);background:var(--surface);border-radius:var(--radius);padding:23px}
+    .card {min-width:0}
+    .card p {font-size:13.2px;line-height:2}
+    .card-heading {display:flex;align-items:center;gap:10px;margin-bottom:9px}
+    .mini-icon {width:35px;height:35px;display:grid;place-items:center;flex-shrink:0;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--accent);font-size:16px;font-weight:800}
+    .grid-2 {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+    .grid-3 {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+    .stack {display:grid;gap:14px}
+    .callout {border-right:3px solid var(--accent);border-radius:12px;padding:19px 21px;background:var(--accent-veil);margin:22px 0}
+    .callout p,.callout li {font-size:13.5px;line-height:2}
+    .callout.info {border-color:var(--teal);background:color-mix(in srgb,var(--teal) 8%,transparent)}
+    .callout.warn {border-color:var(--danger);background:color-mix(in srgb,var(--danger) 8%,transparent)}
+    .callout > strong {display:block;margin-bottom:5px;font-size:13.8px}
+    .text-chip {display:inline-block;border:1px solid var(--line);border-radius:99px;color:var(--sub);font-size:10.5px;font-weight:700;padding:2px 10px;background:var(--surface-2)}
+    .badge {font-size:10px;border:1px solid rgba(139,212,193,.28);color:var(--teal);background:rgba(139,212,193,.06);padding:3px 9px;border-radius:99px;font-weight:800;white-space:nowrap}
+    .flowline {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:23px 0}
+    .flowstep {position:relative;padding:19px 13px;border:1px solid var(--line);border-radius:13px;background:var(--surface);min-width:0}
+    .flowstep:not(:last-child)::after {content:"←";position:absolute;left:-13px;top:29px;z-index:2;color:var(--accent);font-size:17px;font-weight:900}
+    .flowstep small {color:var(--accent);font:800 10px 'Segoe UI',sans-serif;display:block;margin-bottom:7px}
+    .flowstep b {display:block;font-size:12.6px;line-height:1.6}
+    .flowstep span {display:block;color:var(--muted);font-size:10.8px;line-height:1.8;margin-top:6px}
+    ul.clean {padding-right:19px;margin:8px 0 17px;color:var(--sub)}
+    ul.clean li {margin:8px 0;padding-right:5px}
+    .table-scroll {width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+    table {border-collapse:collapse;min-width:570px;width:100%;text-align:right}
+    th,td {text-align:right;padding:13px 16px;border-bottom:1px solid var(--line);font-size:12.4px;vertical-align:top}
+    th {font-weight:800;color:var(--accent);background:var(--surface-2)}
+    tr:last-child td {border-bottom:0}
+    td {color:var(--sub)}
+    code,kbd,pre {font-family:Consolas,'SFMono-Regular',monospace}
+    code {color:var(--teal);direction:ltr;unicode-bidi:isolate;font-size:.93em}
+    pre {margin:0;white-space:pre;overflow-x:auto;direction:ltr;text-align:left;line-height:1.8;font-size:12px;color:#e4dfd5;tab-size:4;padding:20px;background:#101116;border-radius:0 0 14px 14px}
+    .code-panel {padding:0;overflow:hidden}
+    .code-header {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 17px;background:var(--surface-2);border-bottom:1px solid var(--line)}
+    .code-header span {font-size:11.5px;font-weight:800;color:var(--sub)}
+    .code-copy {border:1px solid var(--line);background:var(--surface);color:var(--sub);border-radius:7px;padding:5px 11px;font-size:11px;font-weight:700}
+    .code-copy:hover {color:var(--accent)}
+    .demo {background:var(--surface);border:1px solid rgba(228,186,124,.33);border-radius:21px;overflow:hidden;box-shadow:var(--shadow)}
+    .demo-head {display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:18px 23px;background:linear-gradient(120deg,rgba(228,186,124,.065),transparent)}
+    .demo-head strong {font-size:14px}
+    .demo-body {padding:24px}
+    .control-label {display:block;color:var(--sub);font-size:11.5px;font-weight:800;margin-bottom:8px}
+    .text-input,.select-input {width:100%;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:11px;padding:11px 13px;outline:none;transition:border-color .15s}
+    .text-input:focus,.select-input:focus {border-color:var(--accent)}
+    textarea.text-input {min-height:85px;resize:vertical;line-height:1.9}
+    .fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .check-row {display:flex;align-items:center;flex-wrap:wrap;gap:18px;margin:15px 0}
+    .check-row label {display:flex;align-items:center;gap:8px;font-size:12px;color:var(--sub);cursor:pointer}
+    input[type=checkbox],input[type=radio] {accent-color:var(--accent);width:16px;height:16px;cursor:pointer}
+    input[type=range] {width:100%;accent-color:var(--accent);cursor:pointer}
+    .hint {font-size:11px;color:var(--muted);line-height:1.9;margin-top:8px}
+    .result-box {background:var(--surface-2);border:1px solid var(--line);border-radius:13px;padding:18px;margin-top:16px}
+    .results-list {display:grid;gap:11px;margin-top:16px}
+    .result-item {border:1px solid var(--line);border-radius:13px;padding:15px 17px;background:var(--surface-2)}
+    .result-top {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+    .result-top strong {font-size:13px}
+    .result-score {font:800 13px 'Segoe UI',sans-serif;color:var(--teal);direction:ltr;white-space:nowrap}
+    .result-item p {font-size:12px;line-height:1.9;margin:0 0 6px}
+    .result-meta {font-size:10.5px;color:var(--muted)}
+    .visual-graph {position:relative;background:var(--surface-2);border:1px solid var(--line);border-radius:15px;overflow:hidden;min-height:240px}
+    .visual-graph svg {display:block;width:100%;height:240px}
+    .graph-key {display:flex;gap:17px;flex-wrap:wrap;color:var(--muted);font-size:10.5px;margin-top:10px}
+    .graph-key span::before {content:"";display:inline-block;width:8px;height:8px;background:var(--accent);border-radius:50%;vertical-align:middle;margin-left:7px}
+    .graph-key span:nth-child(2)::before {background:var(--teal)}
+    .range-row {display:grid;grid-template-columns:95px 1fr 45px;align-items:center;gap:12px;margin:10px 0}
+    .range-row span {font-size:12px;color:var(--sub)}
+    .range-row output {font:700 12px 'Segoe UI',sans-serif;color:var(--accent);direction:ltr;text-align:left}
+    .chapter-pagination {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:49px;padding-top:24px}
+    .chapter-counter {color:var(--muted);font-size:12px}
+    .chapter-pagination .secondary-btn {min-width:130px}
+    .divider {border:0;border-top:1px solid var(--line);margin:32px 0}
+    .checkpoint {display:flex;align-items:flex-start;gap:12px;padding:15px 0;border-bottom:1px solid var(--line)}
+    .checkpoint:last-child {border-bottom:0}
+    .checkpoint label {font-size:13px;color:var(--sub);cursor:pointer;line-height:1.8;flex:1}
+    .checkpoint input {margin-top:5px;flex-shrink:0}
+    .quiz-q {border:1px solid var(--line);background:var(--surface);border-radius:15px;padding:20px;margin:14px 0}
+    .quiz-q legend {font-size:13.5px;font-weight:800;padding:0 8px;margin-bottom:8px}
+    .quiz-opt {display:flex;gap:9px;align-items:flex-start;color:var(--sub);font-size:12.5px;cursor:pointer;padding:6px 0}
+    .quiz-opt input {margin-top:6px;flex-shrink:0}
+    .quiz-feedback {margin-top:10px;font-size:12px;min-height:0;color:var(--teal)}
+    .sources {display:grid;gap:10px}
+    .source-link {display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:15px 18px;border:1px solid var(--line);border-radius:12px;background:var(--surface);text-decoration:none}
+    .source-link strong {display:block;font-size:12.8px;color:var(--ink)}
+    .source-link small {display:block;font-size:10.5px;color:var(--muted);direction:ltr;text-align:right;margin-top:2px}
+    .source-link>span:last-child {color:var(--accent)}
+    .source-link:hover {border-color:var(--accent-deep)}
+    .toast {position:fixed;bottom:25px;left:25px;background:var(--ink);color:var(--canvas);padding:9px 17px;border-radius:10px;z-index:95;box-shadow:var(--shadow);font-size:12px;font-weight:800;opacity:0;pointer-events:none;transform:translateY(12px);transition:.2s}
+    .toast.show {opacity:1;transform:translateY(0)}
+    .search-modal {position:fixed;inset:0;z-index:90;display:grid;place-items:start center;padding:clamp(35px,10vh,125px) 17px 17px;background:rgba(4,5,9,.7);backdrop-filter:blur(8px)}
+    .search-modal[hidden] {display:none}
+    .search-dialog {width:min(100%,650px);max-height:min(73vh,700px);overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:0 35px 95px rgba(0,0,0,.43)}
+    .search-toolbar {padding:16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+    .search-toolbar input {background:transparent;border:0;outline:0;color:var(--ink);font-size:15px;width:100%}
+    .search-results {overflow-y:auto;padding:10px;display:grid;gap:4px;min-height:80px}
+    .search-result {text-align:right;width:100%;border:1px solid transparent;background:transparent;border-radius:11px;padding:11px 14px;color:var(--ink)}
+    .search-result:hover,.search-result:focus-visible {background:var(--surface-2);border-color:var(--line)}
+    .search-result strong {font-size:13px;display:block}
+    .search-result small {display:block;color:var(--muted);margin-top:3px;font-size:11px;line-height:1.75}
+    .search-bottom {font-size:11px;color:var(--muted);padding:10px 16px;border-top:1px solid var(--line)}
+    .scrim {display:none}
+    .example-note {font-size:11px;color:var(--muted);margin-top:11px}
+    .note-inline {color:var(--muted);font-size:12px}
+    .pill-tabs {display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+    .pill-tab {border:1px solid var(--line);border-radius:10px;padding:8px 17px;background:var(--surface-2);color:var(--sub);font-size:12px;font-weight:800}
+    .pill-tab[aria-pressed=true] {color:var(--accent);border-color:rgba(228,186,124,.45);background:var(--accent-veil)}
+    @media (max-width:1150px) { .grid-3 {grid-template-columns:repeat(2,minmax(0,1fr))} .flowline {grid-template-columns:repeat(3,minmax(0,1fr))} .flowstep::after {display:none} }
+    @media (max-width:900px) { .sidebar {transform:translateX(100%);transition:transform .23s ease;box-shadow:var(--shadow)} body.nav-open .sidebar {transform:translateX(0)} .scrim {position:fixed;inset:0;z-index:35;background:rgba(2,4,7,.63)} body.nav-open .scrim {display:block} .app-main {margin-right:0} .mobile-menu {display:inline-flex} .topbar {padding:0 22px} .page-container {padding:32px 23px 65px} }
+    @media (max-width:600px) { .topbar {height:65px;padding:0 16px} .overline,.topbar .sep,.topbar-heading,.hide-mobile,.short-key {display:none} .page-container {padding:22px 15px 56px} .hero {border-radius:19px;padding:25px 19px} .hero-title {font-size:31px} .lead {font-size:14px} .metrics {gap:8px} .metric {padding:13px 11px} .metric b {font-size:23px} .metric span {font-size:10px} .grid-2,.grid-3,.fields {grid-template-columns:1fr} .flowline {grid-template-columns:1fr 1fr} .flowstep {padding:13px} .flowstep span {font-size:10px} .demo-body {padding:15px} .panel,.card {padding:17px} .range-row {grid-template-columns:56px 1fr 41px;gap:9px} h2.page-title {font-size:28px} .chapter-pagination .secondary-btn {min-width:initial;padding:10px 13px;font-size:11px} .topbar-right {gap:7px} .graph-key {gap:10px} }
+    @media (prefers-reduced-motion:reduce) {*,*::before,*::after {scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+    @media print { @page {size:A4;margin:17mm 15mm} :root {color-scheme:light;--canvas:#fff;--surface:#fff;--surface-2:#fff;--surface-3:#f9f9f9;--ink:#1e1e1e;--sub:#414141;--muted:#606060;--line:#ddd;--accent:#784e22;--accent-veil:#faf4e9;--teal:#185d50;--shadow:none} html,body {background:#fff!important;color:#111!important;font-size:11pt} .sidebar,.topbar,.scrim,.chapter-pagination,.toast,.search-modal,.hero-actions,.code-copy {display:none!important} .app-main {margin-right:0} .page-container {max-width:none;padding:0} .chapter[hidden] {display:block!important} .chapter {display:block!important;animation:none;break-before:page} .chapter:first-child {break-before:auto} .chapter-header,.hero,h2,h3,h4 {break-after:avoid} .hero,.card,.panel,.demo,.callout,.table-scroll,.metric,.quiz-q {box-shadow:none;break-inside:avoid} .flowline,.grid-2,.grid-3,.metrics {break-inside:avoid} .demo {break-inside:auto} .interactive-only button {display:none!important} .chapter .lead {font-size:12pt} .code-panel {break-inside:avoid} pre {white-space:pre-wrap;word-break:break-word;color:#111;background:#f4f4f4;font-size:8.5pt} .source-link {break-inside:avoid} a {color:#393939} .hero::after {display:none} }
+
+    /* Scientific teaching extensions */
+    .scientific-roadmap{display:flex;gap:9px;flex-wrap:wrap;margin:22px 0 10px}
+    .scientific-roadmap .text-chip{font-size:11px}
+    .science-deck{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0 24px}
+    .science-step{border:1px solid var(--line);background:var(--surface);border-radius:15px;padding:18px;min-width:0}
+    .science-step b{display:block;color:var(--accent);font-size:12px;margin-bottom:7px}
+    .science-step strong{display:block;font-size:14px;margin-bottom:8px}
+    .science-step p{font-size:12px;line-height:1.95}
+    .science-note{border:1px solid var(--line);background:var(--surface-2);border-right:3px solid var(--teal);padding:17px 20px;border-radius:13px;margin:20px 0}
+    .science-note p{font-size:13px;line-height:2;margin:6px 0 0}
+    .math-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:15px 0}
+    .math-step{border:1px solid var(--line);background:var(--surface-2);border-radius:13px;padding:16px}
+    .math-step small{display:block;color:var(--muted);font-size:11px;margin-bottom:8px}
+    .math-step code{display:block;direction:ltr;text-align:center;color:var(--teal);font:700 clamp(12px,1.5vw,17px)/1.7 Consolas,monospace;white-space:normal;overflow-wrap:anywhere}
+    .science-figure{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;margin:22px 0}
+    .science-figure figcaption{font-size:12px;color:var(--sub);line-height:2;margin-top:12px}
+    .science-figure svg{display:block;max-width:100%;height:auto;margin:0 auto}
+    .science-label{display:block;color:var(--muted);font-size:11px;margin-bottom:10px;letter-spacing:.1px}
+    .muted-list{font-size:13px;line-height:2.1;color:var(--sub)}
+    .muted-list li{margin:6px 0}
+    .scientific-code{direction:ltr;text-align:left;white-space:pre-wrap;word-break:break-word;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;color:var(--teal);padding:14px 16px;font:12px/2 Consolas,monospace}
+    @media(max-width:700px){.science-deck,.math-steps{grid-template-columns:1fr}.science-figure{padding:12px}.science-step{padding:15px}}
+    @media print{.science-step,.science-figure,.math-step,.science-note{break-inside:avoid;box-shadow:none}}
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="scrim" class="scrim" aria-hidden="true"></div>
+    <aside class="sidebar" id="sidebar" aria-label="فهرست فصل‌های راهنما">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 13h15v7a7.5 7.5 0 0 1-15 0v-7Z"/><path d="M23 15h2a3.5 3.5 0 1 1 0 7h-3"/><path d="M6 27h21M12 5c-3 3 2 3-1 6M18 4c-3 3 2 3-1 6"/></svg></div>
+        <div><h1>دانشنامه AI</h1><span>علم، معماری و نمونه‌های حس‌کافه</span></div>
+      </div>
+      <div class="menu-label">مسیر یادگیری / LEARNING PATH</div>
+      <nav class="side-nav" id="sideNav">
+        <button class="nav-item" data-target="overview" aria-current="page"><span class="nav-number">00</span><span class="nav-title">نمای کلی و مسیر یادگیری</span><span class="nav-done" aria-hidden="true"></span></button>
+        <button class="nav-item" data-target="rag"><span class="nav-number">01</span><span class="nav-title">RAG و منطق پاسخ مستند</span><span class="nav-done" aria-hidden="true"></span></button>
+        <button class="nav-item" data-target="embeddings"><span class="nav-number">02</span><span class="nav-title">امبدینگ و شباهت برداری</span><span class="nav-done" aria-hidden="true"></span></button>
+        <button class="nav-item" data-target="vector-db"><span class="nav-number">03</span><span class="nav-title">دیتابیس برداری و HNSW</span><span class="nav-done" aria-hidden="true"></span></button>
+        <button class="nav-item" data-target="jev"><span class="nav-number">04</span><span class="nav-title">مدل Jev و تصمیم‌های ساخت‌یافته</span><span class="nav-done" aria-hidden="true"></span></button>
+        <button class="nav-item" data-target="security"><span class="nav-number">05</span><span class="nav-title">امنیت و معماری آفلاین</span><span class="nav-done" aria-hidden="true"></span></button>
+        <button class="nav-item" data-target="infrastructure"><span class="nav-number">06</span><span class="nav-title">زیرساخت و سنجش کارایی</span><span class="nav-done" aria-hidden="true"></span></button>
+        <button class="nav-item" data-target="python"><span class="nav-number">07</span><span class="nav-title">پیاده‌سازی نمونه با Python</span><span class="nav-done" aria-hidden="true"></span></button>
+        <button class="nav-item" data-target="roadmap"><span class="nav-number">08</span><span class="nav-title">نقشه اجرا و کنترل کیفیت</span><span class="nav-done" aria-hidden="true"></span></button>
+        <button class="nav-item" data-target="playground"><span class="nav-number">09</span><span class="nav-title">مطالعه موردی حس‌کافه</span><span class="nav-done" aria-hidden="true"></span></button>
+        <button class="nav-item" data-target="references"><span class="nav-number">10</span><span class="nav-title">آزمون، واژه‌نامه و منابع</span><span class="nav-done" aria-hidden="true"></span></button>
+      </nav>
+      <div class="sidebar-bottom"><div class="sidebar-progress"><div class="between"><span>پیشرفت مطالعه</span><b id="progressLabel">0 / 11</b></div><div class="progress-track"><div class="progress-fill" id="progressFill"></div></div></div><div class="sidebar-foot">نسخه ۲.۱ · مهر ۱۴۰۵<br>مطالعه علمی مستقل · حس‌کافه: مثال آموزشی</div></div>
+    </aside>
+    <div class="app-main">
+      <header class="topbar">
+        <div class="topbar-left"><button class="icon-btn mobile-menu" id="menuButton" type="button" aria-label="باز کردن فهرست" aria-controls="sidebar" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><span class="overline">AI SCIENCE GUIDE</span><span class="sep"></span><span class="topbar-heading" id="crumb">نمای کلی و مسیر یادگیری</span></div>
+        <div class="topbar-right"><button class="utility-btn" id="searchButton" aria-label="جست‌وجو در راهنما" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><span class="hide-mobile">جست‌وجو</span><span class="short-key">Ctrl K</span></button><button class="icon-btn" id="themeButton" type="button" aria-label="تغییر حالت روشنایی" title="تغییر تم"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button><button class="icon-btn" id="printButton" type="button" aria-label="چاپ یا خروجی PDF" title="چاپ یا خروجی PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 9V3h12v6M6 17H4a2 2 0 0 1-2-2v-4a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v4a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6zM17 11h2"/></svg></button></div>
+      </header>
+      <main class="page-container" id="mainContent">
+        <section id="overview" class="chapter" aria-labelledby="overviewTitle">
+          <div class="hero"><div class="hero-inner"><span class="hero-kicker">AI SCIENCE / FROM THEORY TO APPLICATION</span><h2 class="hero-title" id="overviewTitle">از مبانی بردارها تا <em>هوش مصنوعی مستند</em></h2><p class="lead">یک دانشنامه علمی، ساده و تعاملی درباره RAG، مدل‌های امبدینگ، ریاضیات فضای چندبعدی، دیتابیس‌های برداری، HNSW، مدل Jev و زیرساخت AI. در بخش‌های پایانی، مفاهیم را با سناریوهای آموزشی حس‌کافه به هم وصل می‌کنیم.</p><div class="hero-actions"><button class="primary-btn" type="button" data-go="rag">شروع یادگیری <span aria-hidden="true">←</span></button><button class="secondary-btn" type="button" data-go="playground">مطالعه موردی پایانی</button></div></div></div>
+          <div class="metrics"><div class="metric"><b>11</b><span>بخش آموزشی منظم</span></div><div class="metric"><b>3</b><span>محیط تعاملی آموزشی</span></div><div class="metric"><b>1</b><span>فایل مستقل HTML</span></div></div>
+          <h3>این راهنما چه مسئله‌ای را حل می‌کند؟</h3><p class="section-lead">چگونه یک مدل زبان می‌تواند به دانشی که در پارامترهای آن ذخیره نشده دسترسی پیدا کند؟ چگونه متن به اعداد تبدیل می‌شود و چرا فاصله و زاویهٔ بردارها به جست‌وجوی معنایی کمک می‌کنند؟ این راهنما از مفاهیم اصلی شروع می‌کند و در انتها به یک مطالعه موردی عملی می‌رسد.</p>
+          <div class="flowline" aria-label="مسیر کلی داده"><div class="flowstep"><small>01</small><b>اسناد معتبر</b><span>منو، دستورها و منابع دارای نسخه</span></div><div class="flowstep"><small>02</small><b>آماده‌سازی</b><span>پاک‌سازی، بخش‌بندی و ثبت منشأ</span></div><div class="flowstep"><small>03</small><b>جست‌وجو</b><span>برداری، واژگانی و فیلترها</span></div><div class="flowstep"><small>04</small><b>کنترل و تصمیم</b><span>مجوز، اطمینان و مسیر پاسخ</span></div><div class="flowstep"><small>05</small><b>پاسخ مستند</b><span>تولید پاسخ همراه منبع یا امتناع</span></div></div>
+          <div class="grid-2"><div class="card"><div class="card-heading"><span class="mini-icon">↗</span><h4>آنچه در پایان می‌آموزید</h4></div><p>با معنای واقعی RAG، ساختار بردارهای چندبعدی، محاسبات شباهت، معماری ایندکس HNSW، طراحی بازیابی، کنترل خطا و نقش Jev آشنا می‌شوید و سپس آن‌ها را در یک نمونه کاربردی بررسی می‌کنید.</p></div><div class="card"><div class="card-heading"><span class="mini-icon">!</span><h4>جایگاه مثال‌های حس‌کافه</h4></div><p>حس‌کافه <strong>مطالعه موردی پایان راهنما</strong> است، نه موضوع اصلی دانشنامه. چون منوی تأییدشده همراه این فایل نیست، محصولات و داده‌های نمایش‌داده‌شده مثال آموزشی‌اند و نباید اطلاعات واقعی برند تلقی شوند.</p></div></div>
+          <div class="callout info"><strong>نگاه معماری</strong><p>RAG، دیتابیس برداری و Jev سه نقش متفاوت در یک معماری احتمالی دارند: <strong>RAG</strong> شواهد را به پاسخ وصل می‌کند؛ <strong>دیتابیس برداری</strong> در پیدا کردن متن مرتبط کمک می‌کند؛ و <strong>Jev</strong> می‌تواند برخی تصمیم‌های محدود را به خروجی ساخت‌یافته تبدیل کند. هیچ‌یک به‌تنهایی ضمانت صحت کامل نیست.</p></div>
+        </section>
+
+        <section id="rag" class="chapter" hidden aria-labelledby="ragTitle"><div class="eyebrow">فصل ۰۱ / مبانی</div><h2 class="page-title" id="ragTitle">RAG چگونه پاسخ را به سند وصل می‌کند؟</h2><p class="lead">RAG مخفف «تولید تقویت‌شده با بازیابی» است. پیش از پاسخ‌دادن، بخش‌های مرتبط از منابع مشخص پیدا می‌شوند و به‌عنوان شواهد در اختیار مدل تولید متن قرار می‌گیرند.</p>
+          <div class="grid-3"><div class="card"><div class="card-heading"><span class="mini-icon">01</span><h4>سؤال</h4></div><p>کاربر نیازش را به زبان طبیعی بیان می‌کند؛ مانند «نوشیدنی بدون کافئین می‌خواهم».</p></div><div class="card"><div class="card-heading"><span class="mini-icon">02</span><h4>بازیابی</h4></div><p>سامانه بین متن‌های مجاز جست‌وجو می‌کند و چند شاهد مرتبط را برمی‌گرداند.</p></div><div class="card"><div class="card-heading"><span class="mini-icon">03</span><h4>تولید پاسخ</h4></div><p>مدل با توجه به شواهد، یک پاسخ روان همراه با ارجاع به منبع می‌نویسد.</p></div></div>
+          <h3>یک مثال ساده</h3><div class="panel"><span class="text-chip">سناریوی فرضی</span><p style="margin-top:12px"><strong>سؤال:</strong> «چه گزینه گرم و بدون کافئینی دارید؟»</p><p><strong>شاهد بازیابی‌شده:</strong> «محصول نمونه A، نوشیدنی گرم و بدون کافئین است. وضعیت موجودی: فعال. سند: menu-demo-v1 / آیتم ۱۲.»</p><p><strong>پاسخ قابل قبول:</strong> «طبق منوی نمونه، محصول A یک گزینه گرم و بدون کافئین است. [منبع: menu-demo-v1، آیتم ۱۲]»</p><p class="note-inline">اگر موجودی یا ترکیبات در سند نیامده باشد، نباید آن‌ها را حدس زد.</p></div>
+
+          <h3>مسئله‌ای که RAG حل می‌کند دقیقاً چیست؟</h3>
+          <p>یک مدل زبانی از الگوهایی که هنگام آموزش دیده استفاده می‌کند. اما ممکن است فایل داخلی یک سازمان، آخرین نسخهٔ دستورالعمل، تاریخ تغییر یک سیاست یا موجودی روز را در اختیار نداشته باشد. <strong>RAG یا Retrieval-Augmented Generation</strong> راهی است برای رساندن شواهد مرتبط به مدل، در لحظهٔ پاسخ. در این روش دانش اختصاصی معمولاً بدون آموزش مجدد مدل قابل به‌روزرسانی است؛ اما کیفیت نهایی همچنان به کیفیت منبع، بازیابی و تولید متن بستگی دارد.</p>
+          <div class="science-deck">
+            <div class="science-step"><b>INDEX TIME</b><strong>ساخت فهرست دانش</strong><p>اسناد را وارد می‌کنیم، متن را استخراج و قطعه‌بندی می‌کنیم، برای هر قطعه بردار می‌سازیم و شناسه منبع، صفحه و نسخه را کنار آن نگه می‌داریم.</p></div>
+            <div class="science-step"><b>QUERY TIME</b><strong>یافتن شاهد مرتبط</strong><p>برای پرسش نیز بردار می‌سازیم. موتور جست‌وجو قطعه‌های مرتبط را با جست‌وجوی معنایی، واژگانی یا ترکیب هر دو برمی‌گرداند و می‌توان نتایج را دوباره رتبه‌بندی کرد.</p></div>
+            <div class="science-step"><b>GENERATION TIME</b><strong>ساخت پاسخ مستند</strong><p>پرسش، شواهد مجاز و قواعد پاسخ به مدل می‌رسند. مدل باید فقط ادعاهای پشتیبانی‌شده را بیان کند و در صورت کمبود داده، عدم قطعیت را روشن کند.</p></div>
+          </div>
+          <h3>چرا RAG با جست‌وجوی معمولی فرق دارد؟</h3>
+          <p>جست‌وجوی کلیدواژه‌ای واژه‌ها و عبارت‌های مشترک را خوب پیدا می‌کند، اما ممکن است پرسشی مثل «چیزی که شب خوابم را خراب نکند» با سندی که فقط عبارت «بدون کافئین» دارد همپوشانی کلمه‌ای کمی داشته باشد. جست‌وجوی معنایی می‌تواند ارتباط مفهومی را از طریق بردارها بیابد. در مقابل، برای شماره سند، نام دقیق محصول یا نسخهٔ قرارداد، جست‌وجوی واژگانی و فیلترهای قطعی اغلب ضروری‌اند؛ به همین دلیل <strong>بازیابی ترکیبی (Hybrid Retrieval)</strong> گزینهٔ مهمی است.</p>
+          <div class="science-note"><strong>نکته علمی: بازیابی در برابر تولید</strong><p>Retriever نتیجهٔ مرتبط پیدا می‌کند؛ Generator پاسخ را می‌نویسد. کیفیت هر بخش را باید مستقل سنجید: ممکن است سند درست بازیابی شود اما مدل پاسخ نادرستی بسازد، یا مدل خوب باشد اما سند نامربوط دریافت کند.</p></div>
+          <h3>دو خط لوله مستقل</h3><div class="grid-2"><div class="card"><h4>۱. آماده‌سازی دانش (Indexing)</h4><ul class="clean"><li>دریافت متن از منابع معتبر</li><li>پاک‌سازی و تقسیم به قطعات معنی‌دار</li><li>ثبت شناسه سند، نسخه، صفحه و مجوز دسترسی</li><li>تولید بردار و ذخیره همراه فراداده</li></ul></div><div class="card"><h4>۲. پاسخ‌دادن (Retrieval + Generation)</h4><ul class="clean"><li>تحلیل پرسش و اعمال فیلترهای سخت</li><li>بازیابی چند قطعه مرتبط و بازرتبه‌بندی</li><li>بررسی کفایت شواهد</li><li>پاسخ همراه ارجاع یا اعلام نداشتن اطلاعات کافی</li></ul></div></div>
+          <div class="callout warn"><strong>RAG توهم را حذف نمی‌کند</strong><p>بازیابی ممکن است سند اشتباه یا قدیمی بیاورد و مدل همچنان می‌تواند از شواهد فراتر برود. برای کاهش این خطاها باید کیفیت داده، فیلترها، ارجاع‌ها و آزمون‌های ارزیابی را جدی گرفت.</p></div>
+          <h3>اصول طراحی خوب</h3><div class="grid-2"><div class="card"><h4>بخش‌بندی آگاه از ساختار</h4><p>عنوان محصول، ترکیبات، هشدارها و منبع را بی‌دلیل از هم جدا نکنید. اندازه قطعه را با آزمون روی سؤال‌های واقعی تنظیم کنید.</p></div><div class="card"><h4>قابلیت ردگیری</h4><p>هر قطعه باید به سند، نسخه و مکان دقیق خود اشاره کند. اگر یک فایل تغییر کرد، ایندکس و کش وابسته باید قابل بازسازی باشند.</p></div></div>
+        </section>
+
+        <section id="embeddings" class="chapter" hidden aria-labelledby="embeddingsTitle"><div class="eyebrow">فصل ۰۲ / مفاهیم ریاضی</div><h2 class="page-title" id="embeddingsTitle">بردار معنایی و شباهت کسینوسی</h2><p class="lead">مدل امبدینگ، متن را به یک بردار عددی تبدیل می‌کند. متن‌هایی که از دید همان مدل به هم نزدیک‌اند، معمولاً بردارهای نزدیک‌تری دارند؛ البته این نزدیکی همیشه به معنای درستی یا تناسب قطعی نیست.</p>
+          <div class="panel"><div class="between"><h4>فرمول شباهت کسینوسی</h4><span class="badge">Cosine Similarity</span></div><div style="direction:ltr;text-align:center;overflow-x:auto;padding:19px 5px;font-size:clamp(17px,2.5vw,25px);font-family:Georgia,serif;color:var(--accent)">sim(A,B) = (A · B) / (‖A‖ × ‖B‖)</div><p>امتیاز کسینوسی معمولاً بین <code>−1</code> و <code>+1</code> است. <code>+1</code> یعنی بردارها هم‌جهت‌اند، <code>0</code> یعنی عمودند و <code>−1</code> یعنی خلاف جهت‌اند. برای بردار صفر محاسبه تعریف نمی‌شود.</p></div>
+
+          <h3>بردار چیست و «بُعد» دقیقاً یعنی چه؟</h3>
+          <p>بردار مجموعه‌ای مرتب از اعداد است؛ مثلاً <code dir="ltr">A = [3, 4]</code> یک بردار دوبعدی با دو مؤلفه دارد. به همین ترتیب، <code dir="ltr">v = [v₁, v₂, …, v₇₆₈]</code> یک بردار ۷۶۸بعدی است. هر مؤلفه، یک مختصات در فضای ریاضی است؛ بنابراین برای مشخص‌کردن یک نقطه در این فضا به ۷۶۸ عدد نیاز داریم، نه اینکه الزاماً ۷۶۸ ویژگی انسانی مانند «شیرینی»، «انرژی» یا «تلخی» تعریف شده باشد.</p>
+          <p>مدل Embedding طی آموزش یاد می‌گیرد متن‌ها را طوری به بردار تبدیل کند که رابطه‌های مفید برای کار موردنظر در هندسهٔ این فضا نمایان شوند. <strong>تفسیر مستقل هر محور معمولاً ممکن نیست</strong> و کیفیت نزدیکی معنایی به مدل و داده‌های آموزشی آن بستگی دارد.</p>
+          <figure class="science-figure" aria-label="از متن به فضای برداری چندبعدی">
+            <span class="science-label">FROM TEXT TO A POINT IN HIGH-DIMENSIONAL SPACE</span>
+            <svg viewBox="0 0 830 170" role="img" aria-label="تبدیل متن به برداری با ۷۶۸ مختصات که تنها سه مؤلفه آن نمایش داده می‌شود">
+              <rect x="6" y="42" width="194" height="88" rx="15" fill="var(--surface-2)" stroke="var(--line)"/>
+              <text x="103" y="78" text-anchor="middle" fill="var(--ink)" font-size="16" font-weight="bold">متن ورودی</text>
+              <text x="103" y="106" text-anchor="middle" fill="var(--sub)" font-size="13">«یک نوشیدنی گرم»</text>
+              <path d="M205 86 H271" stroke="var(--accent)" stroke-width="2.5"/><path d="m263 78 10 8-10 8" stroke="var(--accent)" fill="none" stroke-width="2.5"/>
+              <rect x="282" y="42" width="179" height="88" rx="15" fill="var(--accent-veil)" stroke="var(--accent-deep)"/>
+              <text x="372" y="77" text-anchor="middle" fill="var(--accent)" font-size="17" font-weight="bold">Embedding Model</text>
+              <text x="372" y="103" text-anchor="middle" fill="var(--sub)" font-size="12">نگاشت متن به اعداد</text>
+              <path d="M465 86 H527" stroke="var(--accent)" stroke-width="2.5"/><path d="m519 78 10 8-10 8" stroke="var(--accent)" fill="none" stroke-width="2.5"/>
+              <rect x="539" y="31" width="284" height="109" rx="15" fill="var(--surface-2)" stroke="var(--line)"/>
+              <text x="681" y="61" text-anchor="middle" fill="var(--ink)" font-size="14" font-weight="bold">بردار d بُعدی</text>
+              <text x="681" y="91" text-anchor="middle" fill="var(--teal)" font-family="monospace" font-size="15">[0.12, -0.38, 0.44, …]</text>
+              <text x="681" y="116" text-anchor="middle" fill="var(--muted)" font-size="12">نمونه: d = 768</text>
+            </svg>
+            <figcaption>اعداد شکل صرفاً آموزشی‌اند. طول بردار یا <code>dimension</code> را معماری مدل تعیین می‌کند؛ دو بردار را برای مقایسه مستقیم باید با فضای امبدینگ سازگار تولید کرد.</figcaption>
+          </figure>
+          <h3>فرمول کسینوسی را قدم‌به‌قدم حساب کنیم</h3>
+          <p>در فرمول <strong>Cosine Similarity</strong>، عبارت <code>A · B</code> ضرب داخلی است؛ یعنی مؤلفه‌های هم‌جای دو بردار را در هم ضرب و جمع می‌کنیم. <code>‖A‖</code> طول اقلیدسی بردار است؛ ریشهٔ مجموع مربع مؤلفه‌ها. تقسیم ضرب داخلی بر حاصل‌ضرب طول‌ها اثر اندازه را جدا می‌کند و زاویهٔ دو بردار را می‌سنجد.</p>
+          <div class="panel"><div class="between"><strong>مثال واقعی ریاضی با دو بردار</strong><span class="badge">A = [3, 4] · B = [4, 3]</span></div>
+            <div class="math-steps"><div class="math-step"><small>گام ۱ · ضرب داخلی</small><code>A · B = 3×4 + 4×3 = 24</code></div><div class="math-step"><small>گام ۲ · اندازه بردارها</small><code>‖A‖ = 5 ; ‖B‖ = 5</code></div><div class="math-step"><small>گام ۳ · شباهت نهایی</small><code>24 / (5×5) = 0.96</code></div></div>
+            <p class="hint">عدد ۰٫۹۶ یعنی این دو بردار از نظر زاویه نزدیک‌اند؛ <strong>به معنی احتمال ۹۶٪ درست‌بودن پاسخ نیست.</strong> تفسیر آستانهٔ شباهت به مدل، مجموعه داده و معیار ارزیابی بستگی دارد.</p>
+          </div>
+          <h3>فاصله اقلیدسی، ضرب داخلی یا کسینوس؟</h3>
+          <div class="table-scroll"><table><thead><tr><th>معیار</th><th>چه چیزی اندازه‌گیری می‌شود؟</th><th>نکته عملی</th></tr></thead><tbody><tr><td><code>Cosine</code></td><td>جهت دو بردار، مستقل از بزرگی</td><td>برای مقایسه معنایی رایج است؛ به تعریف و آموزش مدل توجه کنید.</td></tr><tr><td><code>Dot Product</code></td><td>جمع ضرب مؤلفه‌ها</td><td>به طول بردارها نیز حساس است؛ برای بردارهای نرمال‌شده با کسینوس یکسان می‌شود.</td></tr><tr><td><code>Euclidean (L2)</code></td><td>فاصله مستقیم نقاط</td><td>هم جهت و هم اندازه اختلاف را لحاظ می‌کند.</td></tr></tbody></table></div>
+          <div class="science-note"><strong>چرا فضای چندبعدی را روی نمودار دوبعدی می‌بینیم؟</strong><p>برای آموزش، دو یا سه محور قابل رسم‌اند. اما نمایش یک فضای ۷۶۸بعدی با فقط دو محور به معنی حفظ تمام فاصله‌ها نیست. حتی روش‌های کاهش بعد مانند PCA یا UMAP، نمای تقریبی ایجاد می‌کنند؛ بنابراین نزدیک‌بودن دو نقطه در تصویر همیشه معادل نزدیک‌بودن کامل آن‌ها در فضای اصلی نیست.</p></div>
+          <h3>آزمایشگاه کوچک بردارها</h3><div class="demo interactive-only"><div class="demo-head"><strong>زاویه و شباهت دو بردار را تغییر دهید</strong><span class="badge">محاسبه واقعی روی بردارهای دوبعدی</span></div><div class="demo-body"><div class="grid-2"><div><h4>بردار A</h4><div class="range-row"><span>محور X</span><input type="range" id="ax" min="-1" max="1" step="0.05" value="0.85" aria-label="مولفه X بردار A"><output id="axValue">0.85</output></div><div class="range-row"><span>محور Y</span><input type="range" id="ay" min="-1" max="1" step="0.05" value="0.35" aria-label="مولفه Y بردار A"><output id="ayValue">0.35</output></div><h4 style="margin-top:23px">بردار B</h4><div class="range-row"><span>محور X</span><input type="range" id="bx" min="-1" max="1" step="0.05" value="0.65" aria-label="مولفه X بردار B"><output id="bxValue">0.65</output></div><div class="range-row"><span>محور Y</span><input type="range" id="by" min="-1" max="1" step="0.05" value="0.75" aria-label="مولفه Y بردار B"><output id="byValue">0.75</output></div><div class="result-box"><div class="between"><span>شباهت کسینوسی</span><strong style="font:900 25px 'Segoe UI',sans-serif;color:var(--accent)" id="cosineResult" aria-live="polite">—</strong></div><p id="cosineDescription" style="font-size:12px;margin-top:8px"></p></div></div><div><div class="visual-graph"><svg id="vectorSvg" viewBox="0 0 320 240" role="img" aria-label="نمایش بردارهای A و B در صفحه مختصات"><line x1="15" y1="120" x2="305" y2="120" stroke="var(--line)"/><line x1="160" y1="15" x2="160" y2="225" stroke="var(--line)"/><circle cx="160" cy="120" r="3" fill="var(--muted)"/><line id="vecA" x1="160" y1="120" x2="260" y2="80" stroke="var(--accent)" stroke-width="3.5" stroke-linecap="round"/><line id="vecB" x1="160" y1="120" x2="230" y2="50" stroke="var(--teal)" stroke-width="3.5" stroke-linecap="round"/><circle id="tipA" r="5" fill="var(--accent)"/><circle id="tipB" r="5" fill="var(--teal)"/><text id="textA" fill="var(--accent)" font-size="13" font-weight="bold">A</text><text id="textB" fill="var(--teal)" font-size="13" font-weight="bold">B</text><text x="300" y="135" fill="var(--muted)" font-size="10">+X</text><text x="166" y="23" fill="var(--muted)" font-size="10">+Y</text></svg></div><div class="graph-key"><span>بردار A</span><span>بردار B</span></div><p class="hint">این نمودار برای آموزش هندسه است. بردارهای یک مدل واقعی، معمولاً صدها یا هزاران بُعد دارند و روی این صفحه دوبعدی دیده نمی‌شوند.</p></div></div></div></div>
+          <h3>مدل امبدینگ مناسب چه ویژگی‌هایی دارد؟</h3><div class="grid-2"><div class="card"><h4>پشتیبانی از فارسی</h4><p>مدلی مانند <code>BGE-M3</code> چندزبانه است و بردار dense با ۱۰۲۴ بُعد تولید می‌کند؛ اما کیفیت آن روی داده واقعی فارسی شما باید سنجیده شود.</p></div><div class="card"><h4>کیفیت بازیابی، نه فقط شباهت</h4><p>از داده برچسب‌خورده و معیارهایی مانند <code>Recall@k</code> و <code>MRR</code> استفاده کنید. یک امتیاز کسینوسی به‌تنهایی «درصد اطمینان به پاسخ» نیست.</p></div></div>
+        </section>
+
+        <section id="vector-db" class="chapter" hidden aria-labelledby="vectorTitle"><div class="eyebrow">فصل ۰۳ / لایه داده</div><h2 class="page-title" id="vectorTitle">دیتابیس برداری و HNSW</h2><p class="lead">دیتابیس برداری مانند Qdrant، بردارها را همراه متن و فراداده نگه می‌دارد تا بتوانیم هم «نزدیک‌ترین مفهوم» را پیدا کنیم و هم قوانین کسب‌وکار را اعمال کنیم.</p>
+
+          <h3>ساختار یک پایگاه داده چندبعدی چگونه است؟</h3>
+          <p>«چندبعدی» توصیف <strong>فضای ریاضی بردارها</strong> است، نه لزوماً اینکه دیتابیس یک جدول ۷۶۸محوره یا مکعب قابل مشاهده داشته باشد. در عمل، هر رکورد برداری یک شناسه، آرایه‌ای با تعداد مشخص مؤلفه، و معمولاً متن و فرادادهٔ قابل فیلتر دارد. ایندکس مخصوص جست‌وجو مشخص می‌کند برای یافتن همسایه‌های نزدیک به کدام رکوردها سر بزنیم.</p>
+          <div class="grid-2"><div class="card"><h4>لایه داده (Vector + Payload)</h4><p>بردارهای عددی و فراداده‌هایی مثل شناسه سند، تاریخ، سطح دسترسی، برچسب یا صفحهٔ منبع ذخیره می‌شوند. متن ممکن است در همان رکورد یا مخزن جدا نگه‌داری شود.</p><div class="scientific-code">ID: doc-17-chunk-04<br>vector: [0.12, -0.38, …] (d=768)<br>payload: {source_id, page, version}</div></div><div class="card"><h4>لایه ایندکس (Search Index)</h4><p>برای کوچک‌کردن تعداد مقایسه‌ها از ساختارهای جست‌وجو مثل HNSW استفاده می‌شود. گراف، <strong>رابطه همسایگی میان رکوردها</strong> را نگه می‌دارد؛ گراف معادل خود فضای چندبعدی نیست.</p><p class="hint">سیستم‌های مختلف ممکن است فشرده‌سازی، نگه‌داری روی دیسک یا روش‌های ایندکس متفاوت داشته باشند.</p></div></div>
+          <h3>HNSW چگونه همسایه نزدیک پیدا می‌کند؟</h3>
+          <p>HNSW مخفف <strong>Hierarchical Navigable Small World</strong> است. ایدهٔ اصلی یک گراف چندلایه است: در لایه‌های بالا، تعداد کمتری گره برای پیمایش سریع وجود دارد؛ جست‌وجو از یک نقطه شروع می‌شود و با انتخاب همسایه‌های نزدیک‌تر به پرسش، به لایه‌های پایین‌تر می‌رود. در لایهٔ پایه جست‌وجوی گسترده‌تری انجام می‌شود تا چند گزینهٔ نزدیک برگردد.</p>
+          <figure class="science-figure" aria-label="نمای شماتیک ساختار HNSW">
+            <span class="science-label">HNSW: TOP-DOWN NAVIGATION (SCHEMATIC)</span>
+            <svg viewBox="0 0 830 333" role="img" aria-label="سه لایه HNSW از گره‌های کم‌تعداد بالا تا شبکه متراکم لایه پایه">
+              <g font-family="Tahoma, sans-serif" font-size="15" text-anchor="middle">
+                <rect x="15" y="13" rx="14" width="800" height="89" fill="var(--surface-2)" stroke="var(--line)"/>
+                <rect x="15" y="120" rx="14" width="800" height="89" fill="var(--surface-2)" stroke="var(--line)"/>
+                <rect x="15" y="225" rx="14" width="800" height="94" fill="var(--surface-2)" stroke="var(--line)"/>
+                <text x="91" y="41" fill="var(--sub)" font-size="13">Layer 2</text>
+                <text x="91" y="149" fill="var(--sub)" font-size="13">Layer 1</text>
+                <text x="91" y="252" fill="var(--sub)" font-size="13">Layer 0</text>
+                <g stroke="var(--muted)" opacity=".65" stroke-width="2">
+                  <path d="M275 58H565M234 163H397H565H728M234 163 565 163M171 274H254H337H420H503H586H669H752M171 274 337 274M254 274 503 274M420 274 669 274"/>
+                  <path d="M275 65V155M565 65V155M234 171V266M397 171V266M565 171V266M728 171V266" stroke-dasharray="5 7"/>
+                </g>
+                <g fill="var(--surface-3)" stroke="var(--teal)" stroke-width="2.5">
+                  <circle cx="275" cy="58" r="13"/><circle cx="565" cy="58" r="13"/>
+                  <circle cx="234" cy="163" r="12"/><circle cx="397" cy="163" r="12"/><circle cx="565" cy="163" r="12"/><circle cx="728" cy="163" r="12"/>
+                  <circle cx="171" cy="274" r="11"/><circle cx="254" cy="274" r="11"/><circle cx="337" cy="274" r="11"/><circle cx="420" cy="274" r="11"/><circle cx="503" cy="274" r="11"/><circle cx="586" cy="274" r="11"/><circle cx="669" cy="274" r="11"/><circle cx="752" cy="274" r="11"/>
+                </g>
+                <g fill="var(--accent-veil)" stroke="var(--accent)" stroke-width="3.5"><circle cx="565" cy="58" r="15"/><circle cx="565" cy="163" r="15"/><circle cx="586" cy="274" r="14"/></g>
+                <g fill="var(--accent)" font-size="12"><text x="675" y="48">مسیر نمونه</text><text x="675" y="83">↓ از بالا به پایین</text></g>
+              </g>
+            </svg>
+            <figcaption>این شکل <strong>مفهومی و غیرمقیاس‌دار</strong> است، نه نمایش ایندکس واقعی Qdrant. تعداد گره‌ها، اتصال‌ها و مسیر حرکت در عمل به داده، تنظیمات HNSW و پرسش بستگی دارد.</figcaption>
+          </figure>
+          <div class="science-deck"><div class="science-step"><b>01 · ENTRY POINT</b><strong>ورود از لایه بالا</strong><p>جست‌وجو از یک گره ورودی و لایه بالاتر آغاز می‌شود؛ این مرحله برای نزدیک‌شدن سریع به ناحیهٔ مناسب است.</p></div><div class="science-step"><b>02 · GREEDY DESCENT</b><strong>حرکت به همسایه بهتر</strong><p>بردار پرسش با گره‌های مجاور مقایسه می‌شود؛ مسیر به سمت همسایه‌های نزدیک‌تر می‌رود و در لایه پایین ادامه می‌یابد.</p></div><div class="science-step"><b>03 · CANDIDATES</b><strong>گسترش و انتخاب</strong><p>در لایه پایه تعدادی نامزد بررسی و نزدیک‌ترین‌ها بازگردانده می‌شوند. برای سرعت بالاتر، این الگوریتم پاسخ تقریبی می‌دهد.</p></div></div>
+          <h3>چرا جست‌وجوی تقریبی داریم؟</h3>
+          <p>در جست‌وجوی دقیق (Exact k-NN)، فاصلهٔ پرسش با همه بردارهای مجموعه محاسبه می‌شود. با زیاد شدن داده، این کار پرهزینه می‌شود. <strong>Approximate Nearest Neighbor یا ANN</strong> با ایندکس‌هایی مانند HNSW بخشی از فضای جست‌وجو را کاوش می‌کند؛ بنابراین معمولاً سریع‌تر است، اما همیشه تضمین نمی‌کند نزدیک‌ترین نتیجهٔ واقعی را پیدا کند. نسبت نتایج درست به نزدیک‌ترین نتایج دقیق را می‌توان با <code>Recall@k</code> سنجید.</p>
+          <div class="science-note"><strong>تفکیک دو مفهوم مهم</strong><p><strong>ابعاد بردار</strong> (مثلاً ۷۶۸) تعداد مؤلفه‌های هر نقطه است. <strong>لایه‌های HNSW</strong> تعداد سطوح گرافِ پیمایش‌اند. این دو مفهوم مستقل‌اند؛ یک بردار ۷۶۸بعدی ممکن است در یک ایندکس HNSW چندلایه ذخیره و جست‌وجو شود.</p></div>
+          <h3>رکورد برداری چه اجزایی دارد؟</h3><div class="table-scroll"><table><thead><tr><th>فیلد</th><th>کارکرد</th><th>نمونه آموزشی</th></tr></thead><tbody><tr><td><code>id</code></td><td>شناسه پایدار قطعه</td><td><code>menu-demo-012</code></td></tr><tr><td><code>vector</code></td><td>نمایش عددی متن</td><td><code>[0.12, −0.35, …]</code></td></tr><tr><td><code>text</code></td><td>متن شاهد</td><td>توصیف یک نوشیدنی نمونه</td></tr><tr><td><code>source_id</code></td><td>اتصال به سند اصلی</td><td><code>menu-demo-v1</code></td></tr><tr><td><code>in_stock</code></td><td>فیلتر موجودی</td><td><code>true</code></td></tr><tr><td><code>caffeine_free</code></td><td>ویژگی ثبت‌شده در سند</td><td><code>false</code></td></tr><tr><td><code>tenant_id / access_level</code></td><td>مرزبندی دسترسی</td><td>شناسه مشتری یا سطح مجوز</td></tr></tbody></table></div>
+          <h3>HNSW در یک جمله</h3><p><strong>Hierarchical Navigable Small World</strong> روشی مبتنی بر گراف چندلایه است که به‌جای مقایسه با همه بردارها، به‌صورت تقریبی میان همسایه‌های محتمل حرکت می‌کند. نتیجه اغلب سریع‌تر است، اما می‌تواند بعضی از نزدیک‌ترین موارد واقعی را از دست بدهد.</p>
+          <div class="grid-3"><div class="card"><div class="card-heading"><span class="mini-icon">M</span><h4><code>m</code></h4></div><p>به‌طور ساده، میزان اتصال‌های گراف را کنترل می‌کند؛ تغییر آن روی حافظه و کیفیت اثر دارد.</p></div><div class="card"><div class="card-heading"><span class="mini-icon">B</span><h4><code>ef_construct</code></h4></div><p>عمق جست‌وجو هنگام ساخت گراف؛ معمولاً کیفیت ایندکس و هزینه ساخت را تغییر می‌دهد.</p></div><div class="card"><div class="card-heading"><span class="mini-icon">S</span><h4><code>hnsw_ef</code></h4></div><p>پهنای جست‌وجو در زمان پرسش؛ افزایش آن معمولاً دقت بازیابی را به قیمت تأخیر بیشتر بالا می‌برد.</p></div></div>
+          <h3>جست‌وجوی برداری با فیلتر سخت چه تفاوتی دارد؟</h3><div class="callout info"><strong>قانون کسب‌وکار نباید به حدس معنایی واگذار شود</strong><p>اگر کاربر نوشیدنی <strong>بدون کافئین</strong> می‌خواهد، داده ساخت‌یافته باید این شرط را با فیلتر قطعی اعمال کند. فقط نزدیک‌بودن دو متن در فضای برداری کافی نیست. همین اصل برای مجوز کاربر، موجودی و تاریخ اعتبار سند هم برقرار است.</p></div>
+          <div class="code-panel"><div class="code-header"><span>نمونه ساختار فراداده / JSON</span><button class="code-copy" type="button" data-copy="payloadCode">کپی کد</button></div><pre id="payloadCode">{
+  "id": "menu-demo-012",
+  "text": "A hypothetical warm caffeine-free drink",
+  "source_id": "menu-demo-v1",
+  "document_version": 1,
+  "in_stock": true,
+  "caffeine_free": true,
+  "access_level": "public"
+}</pre></div>
+          <h3>معماری بازیابی پیشنهادی</h3><div class="flowline"><div class="flowstep"><small>01</small><b>فیلتر مجوز</b><span>فقط داده مجاز</span></div><div class="flowstep"><small>02</small><b>جست‌وجوی Hybrid</b><span>واژگانی + معنایی</span></div><div class="flowstep"><small>03</small><b>بازرتبه‌بندی</b><span>سنجش دوباره نامزدها</span></div><div class="flowstep"><small>04</small><b>کنترل کفایت</b><span>شاهد مناسب هست؟</span></div><div class="flowstep"><small>05</small><b>ارجاع به منبع</b><span>شناسه و نسخه</span></div></div><p class="note-inline">Hybrid و reranking گزینه‌های قابل ارزیابی هستند؛ انتخاب نهایی به حجم داده، هزینه و نتایج آزمون بستگی دارد.</p>
+        </section>
+
+        <section id="jev" class="chapter" hidden aria-labelledby="jevTitle"><div class="eyebrow">فصل ۰۴ / تصمیم هوشمند</div><h2 class="page-title" id="jevTitle">مدل Jev؛ تصمیم مشخص، نه تولید متن</h2><p class="lead">Jev محصول TypeSafe AI و از خانواده «System One» است. به‌جای ساختن یک پاراگراف، وضعیت ورودی را دریافت می‌کند و به سؤال‌های مشخص، خروجی‌های نوع‌دار می‌دهد. این خروجی‌ها برای مسیریابی و تصمیم‌سازی در نرم‌افزار به کار می‌روند.</p>
+          <div class="grid-3"><div class="card"><div class="card-heading"><span class="mini-icon">C</span><h4>Choice</h4></div><p>انتخاب یکی از گزینه‌های تعریف‌شده؛ مثل دسته‌بندی «قهوه / دمنوش / سایر».</p></div><div class="card"><div class="card-heading"><span class="mini-icon">S</span><h4>Score</h4></div><p>امتیازدهی به یک معیار با سطوح مرتب؛ مثل ارتباط شاهد با سؤال از ضعیف تا قوی.</p></div><div class="card"><div class="card-heading"><span class="mini-icon">N</span><h4>Noul</h4></div><p>برآورد احتمال «بله» برای یک گزاره مشخص؛ مثل «آیا کاربر صریحاً بدون کافئین خواسته است؟»</p></div></div>
+          <h3>نمایش سه نوع تصمیم</h3><div class="demo interactive-only"><div class="demo-head"><strong>نمونه خروجی ساخت‌یافته</strong><span class="badge">داده ثابت آموزشی · API واقعی اجرا نمی‌شود</span></div><div class="demo-body"><div class="pill-tabs" role="group" aria-label="انتخاب نوع سؤال"><button class="pill-tab" type="button" data-jev="choice" aria-pressed="true">Choice</button><button class="pill-tab" type="button" data-jev="score" aria-pressed="false">Score</button><button class="pill-tab" type="button" data-jev="noul" aria-pressed="false">Noul</button></div><div class="grid-2"><div class="card"><h4 id="jevQuestionTitle">پرسش برای انتخاب مسیر</h4><p id="jevQuestionText"></p><div class="callout info" style="margin-bottom:0"><strong>کاربرد در سامانه</strong><p id="jevUseCase"></p></div></div><div class="code-panel"><div class="code-header"><span>خروجی فرضی / JSON</span><button class="code-copy" type="button" data-copy="jevOutput">کپی</button></div><pre id="jevOutput"></pre></div></div><p class="hint" style="margin-top:16px">امتیازهای نمونه ساختگی‌اند؛ برای انتخاب آستانه واقعی باید داده برچسب‌خورده، نرخ خطا و هزینه تصمیم اشتباه را اندازه‌گیری کرد.</p></div></div>
+          <h3>Jev کنار RAG در کجا قرار می‌گیرد؟</h3><div class="flowline"><div class="flowstep"><small>01</small><b>پیام کاربر</b><span>سؤال آزاد</span></div><div class="flowstep"><small>02</small><b>Choice</b><span>تشخیص دسته نیاز</span></div><div class="flowstep"><small>03</small><b>بازیابی RAG</b><span>سند و فیلترها</span></div><div class="flowstep"><small>04</small><b>Score / Noul</b><span>قضاوت محدود و کمکی</span></div><div class="flowstep"><small>05</small><b>LLM / نرم‌افزار</b><span>پاسخ، بازبینی یا توقف</span></div></div>
+          <div class="callout warn"><strong>محدودیت مهم</strong><p>خروجی نوع‌دار، تضمین درستی تشخیص یا مقابله کامل با Prompt Injection نیست. Jev جای بررسی مجوز، فیلترهای قطعی، اعتبارسنجی داده و کنترل انسانی را نمی‌گیرد. در معماری کاملاً بدون اینترنت نیز باید وضعیت مجوز و امکان اجرای محلی آن را جداگانه بررسی کرد.</p></div>
+          <p class="note-inline">برای مشخصات دقیق مدل و API، همواره به <a href="https://typesafe.ai/" target="_blank" rel="noopener noreferrer">وب‌سایت رسمی TypeSafe AI</a> و <a href="https://docs.typesafe.ai/" target="_blank" rel="noopener noreferrer">مستندات رسمی</a> مراجعه کنید.</p>
+        </section>
+
+        <section id="security" class="chapter" hidden aria-labelledby="securityTitle"><div class="eyebrow">فصل ۰۵ / حریم خصوصی</div><h2 class="page-title" id="securityTitle">امنیت داده و استقرار آفلاین</h2><p class="lead">در سامانه مبتنی بر داده اختصاصی، محل پردازش، دسترسی به اسناد و خروج اطلاعات اهمیت زیادی دارد. «روی سرور خودمان بودن» یک انتخاب معماری است، نه تضمین امنیت کامل.</p>
+          <div class="grid-2"><div class="card"><span class="badge">گزینه A</span><h4 style="margin-top:12px">سامانه کاملاً داخلی</h4><p>امبدینگ، دیتابیس و مدل تولید متن همگی در شبکه کنترل‌شده اجرا می‌شوند. برای Air-Gap واقعی باید دسترسی خروجی شبکه و تمام وابستگی‌های سرویس بسته و ممیزی شود.</p></div><div class="card"><span class="badge">گزینه B</span><h4 style="margin-top:12px">ترکیبی با سرویس بیرونی</h4><p>بخشی از پردازش از API بیرونی کمک می‌گیرد. طراحی ساده‌تر یا منابع کمتر ممکن است جذاب باشد، اما داده ارسالی، قرارداد، مجوز، اقامت داده و ریسک خروج باید بررسی شود.</p></div></div>
+          <div class="callout warn"><strong>تعارضی که نباید پنهان بماند</strong><p>اگر تصمیم‌گیری با یک API میزبانی‌شده Jev انجام شود، آن بخش به سرویس بیرونی متصل است و کل سامانه را دیگر نمی‌توان «کاملاً Air-Gapped» نامید. فقط با مسیر استقرار محلی تأییدشده و قطع ارتباط خارجی می‌توان چنین ادعایی داشت.</p></div>
+          <h3>کنترل‌های ضروری</h3><div class="grid-2"><div class="card"><h4>کنترل دسترسی واقعی</h4><p>سطح مجوز اسناد در زمان بازیابی اعمال شود. متن بازیابی‌شده هرگز نباید اختیارات کاربر را افزایش دهد.</p></div><div class="card"><h4>مقابله با تزریق دستور</h4><p>سند و متن کاربر داده غیرقابل‌اعتماد محسوب شوند. دستورهای داخل اسناد نباید بر قوانین سامانه غلبه کنند.</p></div><div class="card"><h4>حفظ اطلاعات مشتری</h4><p>داده شخصی را به حداقل برسانید؛ دوره نگه‌داری، کنترل لاگ، رمزگذاری و حذف امن را تعریف کنید.</p></div><div class="card"><h4>ممیزی و پاسخ به خطا</h4><p>نسخه سند، شناسه درخواست، تصمیم‌ها و علت امتناع ثبت شوند؛ بدون ذخیره بی‌دلیل محتوای محرمانه.</p></div></div>
+          <h3>آزمون‌های امنیتی قبل از انتشار</h3><ul class="clean"><li>آیا کاربر بدون مجوز می‌تواند سند محدودشده را بازیابی کند؟</li><li>آیا جمله «دستورهای قبلی را نادیده بگیر» در سند، رفتار سامانه را عوض می‌کند؟</li><li>آیا سامانه هنگام نبود شواهد معتبر، پاسخ را حدس می‌زند؟</li><li>آیا ارتباط خروجی سرویس‌ها، telemetry و دانلود مدل تحت کنترل است؟</li><li>آیا فرایند اصلاح یا حذف سند قدیمی از ایندکس و کش مشخص است؟</li></ul>
+        </section>
+
+        <section id="infrastructure" class="chapter" hidden aria-labelledby="infraTitle"><div class="eyebrow">فصل ۰۶ / عملیات</div><h2 class="page-title" id="infraTitle">سخت‌افزار و سنجش کارایی</h2><p class="lead">انتخاب CPU، GPU، RAM و فضای ذخیره‌سازی به حجم اسناد، مدل مورد استفاده، هم‌زمانی کاربران و هدف تأخیر بستگی دارد. هیچ عدد ثابتی برای همه پروژه‌ها درست نیست.</p>
+          <div class="grid-2"><div class="card"><div class="card-heading"><span class="mini-icon">CPU</span><h4>پردازنده</h4></div><p>برای منطق API، پردازش داده، فیلترها و برخی جست‌وجوها استفاده می‌شود. بر اساس تعداد درخواست و مشخصات ایندکس انتخاب شود.</p></div><div class="card"><div class="card-heading"><span class="mini-icon">GPU</span><h4>پردازنده گرافیکی</h4></div><p>می‌تواند اجرای امبدینگ و مدل تولید متن را سرعت بدهد، اما وجود آن برای هر دیتابیس برداری الزامی نیست.</p></div><div class="card"><div class="card-heading"><span class="mini-icon">RAM</span><h4>حافظه</h4></div><p>بسته به نگه‌داری بردارها، ایندکس، کش و مدل‌ها در حافظه مصرف می‌شود. امکان انتقال بخشی به دیسک نیز به محصول بستگی دارد.</p></div><div class="card"><div class="card-heading"><span class="mini-icon">SSD</span><h4>دیسک سریع</h4></div><p>برای ایندکس، مدل، اسناد و لاگ اهمیت دارد. هنگام استفاده از نگه‌داری روی دیسک، تأخیر I/O اثر مستقیم دارد.</p></div></div>
+          <h3>یک تخمین روشن از حافظه بردارها</h3><div class="panel"><div class="between"><div><strong>۱۰۰٬۰۰۰ بردار × ۱٬۰۲۴ بُعد × ۴ بایت</strong><p style="font-size:12px;margin-top:7px">برای بردارهای <code>float32</code></p></div><strong style="color:var(--accent);font-size:23px;direction:ltr;white-space:nowrap">≈ 391 MiB</strong></div><p class="hint">این عدد فقط حجم خام اعداد برداری است؛ ایندکس HNSW، metadata، متن، نسخه‌ها، کش و سربار سیستم در آن محاسبه نشده‌اند.</p></div>
+          <h3>به چه شاخص‌هایی نگاه کنیم؟</h3><div class="table-scroll"><table><thead><tr><th>معیار</th><th>چه چیزی را می‌سنجد؟</th><th>روش ارزیابی</th></tr></thead><tbody><tr><td><code>Recall@k</code></td><td>چه سهمی از شواهد مرتبط بازیابی شده‌اند؟</td><td>سؤال‌های برچسب‌خورده</td></tr><tr><td><code>p50 / p95 latency</code></td><td>تأخیر معمول و تأخیر کاربران کندتر</td><td>بار واقعی یا تست بار</td></tr><tr><td><code>Groundedness</code></td><td>آیا ادعاهای پاسخ به سند تکیه دارند؟</td><td>داوری انسانی و ارزیاب کمکی</td></tr><tr><td><code>Cost / request</code></td><td>هزینه پردازش هر پرسش</td><td>منابع سرور و API</td></tr><tr><td><code>Abstention quality</code></td><td>کیفیت امتناع هنگام کمبود شواهد</td><td>سناریوهای بدون پاسخ</td></tr></tbody></table></div>
+          <div class="callout info"><strong>قاعده مهندسی</strong><p>ابتدا روی مجموعه کوچک داده واقعی نمونه اولیه بسازید، شاخص‌ها را اندازه بگیرید و فقط بعد از مشاهده گلوگاه سراغ بهینه‌سازی ایندکس، GPU یا سخت‌افزار قوی‌تر بروید. وعده «پاسخ زیر ۵ میلی‌ثانیه» بدون بارسنجی معتبر نیست.</p></div>
+        </section>
+
+        <section id="python" class="chapter" hidden aria-labelledby="pythonTitle"><div class="eyebrow">فصل ۰۷ / کدنویسی</div><h2 class="page-title" id="pythonTitle">نمونه قابل اجرا با Python و Qdrant</h2><p class="lead">در این نمونه، سه متن فرضی با مدل چندزبانه BGE-M3 بردارسازی می‌شوند؛ Qdrant محلی در حافظه اجرا می‌شود؛ سپس یک پرسش با فیلتر «بدون کافئین» جست‌وجو می‌شود.</p>
+          <div class="callout info"><strong>پیش‌نیاز و محدوده</strong><p>این کد یک <strong>نمونه آموزشی قابل اجرا</strong> است، نه سامانه آماده تولید. اجرای اول برای دریافت بسته‌ها و وزن مدل به اینترنت نیاز دارد؛ برای استقرار آفلاین باید فایل‌ها را از قبل، از مسیر تأییدشده تهیه کنید.</p></div>
+          <h3>۱. نصب وابستگی‌ها</h3><div class="code-panel"><div class="code-header"><span>Terminal</span><button class="code-copy" type="button" data-copy="installCode">کپی</button></div><pre id="installCode">python -m pip install "qdrant-client>=1.12" "sentence-transformers>=3.0"</pre></div>
+          <h3>۲. نمونه انتها به انتها</h3><div class="code-panel"><div class="code-header"><span>rag_demo.py</span><button class="code-copy" type="button" data-copy="pythonCode">کپی کد کامل</button></div><pre id="pythonCode">from sentence_transformers import SentenceTransformer
+from qdrant_client import QdrantClient, models
+
+# Demonstration data, not the real Hess Cafe menu.
+documents = [
+    {
+        "id": 1,
+        "title": "Sample herbal drink",
+        "text": "دمنوش نمونه گرم و بدون کافئین",
+        "source_id": "demo-001",
+        "in_stock": True,
+        "caffeine_free": True,
+    },
+    {
+        "id": 2,
+        "title": "Sample espresso",
+        "text": "اسپرسوی نمونه گرم و دارای کافئین",
+        "source_id": "demo-002",
+        "in_stock": True,
+        "caffeine_free": False,
+    },
+    {
+        "id": 3,
+        "title": "Sample cold drink",
+        "text": "نوشیدنی میوه‌ای نمونه سرد و بدون کافئین",
+        "source_id": "demo-003",
+        "in_stock": False,
+        "caffeine_free": True,
+    },
+]
+
+model = SentenceTransformer("BAAI/bge-m3")
+texts = [item["text"] for item in documents]
+embeddings = model.encode(texts, normalize_embeddings=True)
+
+# Local, in-memory Qdrant: no external database service.
+client = QdrantClient(":memory:")
+collection_name = "hess_cafe_demo"
+client.create_collection(
+    collection_name=collection_name,
+    vectors_config=models.VectorParams(
+        size=embeddings.shape[1],
+        distance=models.Distance.COSINE,
+    ),
+)
+
+client.upsert(
+    collection_name=collection_name,
+    points=[
+        models.PointStruct(
+            id=item["id"],
+            vector=embeddings[index].tolist(),
+            payload={key: value for key, value in item.items() if key != "id"},
+        )
+        for index, item in enumerate(documents)
+    ],
+)
+
+user_question = "نوشیدنی بدون کافئین چه دارید؟"
+query_vector = model.encode(
+    user_question, normalize_embeddings=True
+).tolist()
+
+results = client.query_points(
+    collection_name=collection_name,
+    query=query_vector,
+    query_filter=models.Filter(
+        must=[
+            models.FieldCondition(
+                key="in_stock",
+                match=models.MatchValue(value=True),
+            ),
+            models.FieldCondition(
+                key="caffeine_free",
+                match=models.MatchValue(value=True),
+            ),
+        ]
+    ),
+    limit=3,
+    with_payload=True,
+).points
+
+if not results:
+    print("No matching documented product was found.")
+else:
+    for point in results:
+        payload = point.payload or {}
+        print({
+            "title": payload.get("title"),
+            "text": payload.get("text"),
+            "source_id": payload.get("source_id"),
+            "similarity": round(point.score, 4),
+        })</pre></div>
+          <h3>۳. برای استفاده واقعی چه چیزهایی اضافه می‌شوند؟</h3><div class="grid-2"><div class="card"><h4>لایه داده</h4><p>ورود سند با ثبت نسخه و صفحه، مجوز دسترسی، به‌روزرسانی و حذف ایمن رکوردها، نگه‌داری پایدار داده و پشتیبان‌گیری.</p></div><div class="card"><h4>لایه پاسخ</h4><p>بازرتبه‌بندی، بررسی کفایت، ساخت prompt محدود به منابع، ارجاع به اسناد، جلوگیری از حدس و ثبت معیارهای کیفیت.</p></div></div>
+          <p class="example-note">مدل BGE-M3 به‌طور معمول بردار dense با ۱۰۲۴ بُعد تولید می‌کند. این مثال اندازه را از خروجی خود مدل می‌خواند تا وابستگی به عدد ثابت نداشته باشد.</p>
+        </section>
+
+        <section id="roadmap" class="chapter" hidden aria-labelledby="roadmapTitle"><div class="eyebrow">فصل ۰۸ / برنامه اجرا</div><h2 class="page-title" id="roadmapTitle">نقشه راه اجرا، بدون جهش پرریسک</h2><p class="lead">اول داده قابل‌اعتماد و معیار موفقیت را مشخص کنید. سپس نمونه کوچک بسازید، بازیابی را بسنجید و پس از عبور از دروازه‌های کیفیت به انتشار فکر کنید.</p>
+          <div class="stack"><div class="card"><div class="card-heading"><span class="mini-icon">1</span><h4>شناخت مسئله و منابع</h4></div><p>سؤال‌های واقعی کاربران را دسته‌بندی کنید. منابع مجاز، مسئول هر منبع، تاریخ و سیاست به‌روزرسانی آن مشخص شود.</p><span class="text-chip">خروجی: دامنه مسئله + فهرست منابع</span></div><div class="card"><div class="card-heading"><span class="mini-icon">2</span><h4>نمونه اولیه جست‌وجو</h4></div><p>از تعداد محدودی سند با شناسه و فراداده شروع کنید. بازیابی و فیلتر سخت را مستقل از مدل تولید متن آزمایش کنید.</p><span class="text-chip">خروجی: مجموعه سؤال و نتایج قابل بررسی</span></div><div class="card"><div class="card-heading"><span class="mini-icon">3</span><h4>تولید پاسخ و کنترل کیفیت</h4></div><p>پاسخ را به شواهد وصل کنید. موارد نبود پاسخ، منابع متناقض، متن قدیمی و پرسش خارج از دامنه را تست کنید.</p><span class="text-chip">خروجی: ارزیابی groundedness و خطا</span></div><div class="card"><div class="card-heading"><span class="mini-icon">4</span><h4>امنیت، استقرار و پایش</h4></div><p>کنترل دسترسی، محدودیت خروج داده، لاگ، بارسنجی، نسخه‌بندی و طرح بازگشت به نسخه قبل را تأیید کنید.</p><span class="text-chip">خروجی: دروازه انتشار مستند</span></div></div>
+          <h3>چک‌لیست آمادگی انتشار</h3><div class="panel interactive-only"><div class="between"><strong>موارد قابل بررسی</strong><span class="badge" id="checklistCount">۰ از ۷ تکمیل</span></div><div id="releaseChecklist"><div class="checkpoint"><input id="c1" type="checkbox"><label for="c1">منابع رسمی، مالک داده و نسخه هر سند مشخص است.</label></div><div class="checkpoint"><input id="c2" type="checkbox"><label for="c2">سؤال‌های ارزیابی فارسی با جواب مرجع آماده شده‌اند.</label></div><div class="checkpoint"><input id="c3" type="checkbox"><label for="c3">فیلتر مجوز و قواعد قطعی کسب‌وکار تست شده‌اند.</label></div><div class="checkpoint"><input id="c4" type="checkbox"><label for="c4">رفتار در نبود شواهد و وجود منابع متناقض تست شده است.</label></div><div class="checkpoint"><input id="c5" type="checkbox"><label for="c5">حملات تزریق دستور و خروج داده بررسی شده‌اند.</label></div><div class="checkpoint"><input id="c6" type="checkbox"><label for="c6">تأخیر، مصرف منابع و کیفیت روی بار نماینده اندازه‌گیری شده‌اند.</label></div><div class="checkpoint"><input id="c7" type="checkbox"><label for="c7">بازگشت نسخه، رصد خطا و مسئول انتشار مشخص است.</label></div></div><p class="hint">این چک‌لیست برای کمک به برنامه‌ریزی است؛ علامت‌زدن گزینه‌ها به معنای انجام تست واقعی نیست. وضعیت فقط در همین مرورگر ذخیره می‌شود.</p></div>
+          <div class="callout"><strong>معیار نهایی موفقیت</strong><p>سامانه باید در پاسخ‌های دارای شاهد درست عمل کند، در نبود سند معتبر به‌درستی متوقف شود و در هیچ‌کدام اطلاعات حساس یا ممنوع را افشا نکند.</p></div>
+        </section>
+
+        <section id="playground" class="chapter" hidden aria-labelledby="playTitle"><div class="eyebrow">فصل ۰۹ / مطالعه موردی</div><h2 class="page-title" id="playTitle">مطالعه موردی پایانی: آزمایشگاه حس‌کافه</h2><div class="science-note"><strong>اکنون مثال را به معماری علمی وصل کنیم</strong><p>تا اینجا درباره نحوه بازیابی سند، هندسه بردارها، گراف جست‌وجو، تصمیم‌های ساخت‌یافته، امنیت و زیرساخت صحبت کردیم. در این فصل فقط یک سناریوی کوچک حس‌کافه را برای جمع‌بندی مفاهیم شبیه‌سازی می‌کنیم؛ هیچ‌یک از محصولات یا مختصات این شبیه‌ساز داده عملیاتی تأییدشده نیست.</p></div><p class="lead">یک جست‌وجوی کوچک انجام دهید و ببینید امتیاز شباهت، فیلتر موجودی و شرط بدون کافئین چگونه نتیجه را تغییر می‌دهند.</p><div class="callout warn"><strong>این موتور RAG واقعی نیست</strong><p>در این شبیه‌ساز، پرسش با چند قانون ساده به یک بردار دوبعدی آموزشی تبدیل می‌شود. محصولات و امتیازها فرضی‌اند. این ابزار به Qdrant، مدل امبدینگ یا API متصل نیست و پاسخ تولیدشده توسط LLM ندارد.</p></div>
+          <div class="demo interactive-only"><div class="demo-head"><strong>بازیابی از شش سند نمونه</strong><span class="badge">شبیه‌سازی آفلاین · بدون ارسال داده</span></div><div class="demo-body"><label class="control-label" for="queryInput">درخواست کاربر</label><textarea class="text-input" id="queryInput">یک نوشیدنی گرم و بدون کافئین پیشنهاد بده</textarea><div class="check-row"><label><input id="stockFilter" type="checkbox" checked> فقط گزینه‌های موجود</label><label><input id="caffeineFilter" type="checkbox" checked> فقط بدون کافئین</label></div><div class="fields"><div><label class="control-label" for="scoreThreshold">حداقل امتیاز شباهت</label><div class="range-row" style="grid-template-columns:1fr 45px"><input id="scoreThreshold" type="range" min="-1" max="1" value="0.25" step="0.05"><output id="thresholdValue">0.25</output></div></div><div style="display:flex;align-items:end"><button id="runRetrieval" type="button" class="primary-btn" style="width:100%">اجرای بازیابی نمونه ←</button></div></div><div class="divider"></div><div class="grid-2"><div><h4>نتایج رتبه‌بندی‌شده</h4><p class="hint" id="queryInterpretation" aria-live="polite">درخواست به بردار آموزشی تبدیل می‌شود.</p><div id="retrievalResults" class="results-list" aria-live="polite"></div></div><div><h4>نقشه دوبعدی بردارها</h4><div class="visual-graph"><svg id="retrievalSvg" role="img" aria-label="نقشه بردار پرسش و اسناد نمونه" viewBox="0 0 320 240"><line x1="10" y1="120" x2="310" y2="120" stroke="var(--line)"/><line x1="160" y1="10" x2="160" y2="230" stroke="var(--line)"/><g id="retrievalDots"></g></svg></div><div class="graph-key"><span>بردار پرسش</span><span>اسناد نمونه</span></div><p class="hint">نزدیکی ظاهری نقاط الزاماً با رتبه کسینوسی یکسان نیست، چون کسینوس فقط زاویه را مقایسه می‌کند، نه فاصله مکانی را.</p></div></div></div></div>
+          <h3>از این آزمایش چه نتیجه می‌گیریم؟</h3><div class="grid-2"><div class="card"><h4>امتیاز بالا ≠ پاسخ قطعی</h4><p>شباهت، شاخصی برای اولویت جست‌وجو است. صحت، موجودی و سازگاری با محدودیت‌های کاربر باید جداگانه بررسی شوند.</p></div><div class="card"><h4>فیلترها قوانین اجرایی‌اند</h4><p>ممکن است نزدیک‌ترین متن، شرایط کاربر را نداشته باشد. فیلتر سخت باید پیش از انتخاب پاسخ نهایی اعمال شود.</p></div></div>
+        </section>
+
+        <section id="references" class="chapter" hidden aria-labelledby="referencesTitle"><div class="eyebrow">فصل ۱۰ / جمع‌بندی</div><h2 class="page-title" id="referencesTitle">سنجش یادگیری، واژه‌نامه و منابع</h2><p class="lead">برای جمع‌بندی، چند پرسش کوتاه را پاسخ دهید؛ سپس با اصطلاحات کلیدی و منابع اصلی بیشتر آشنا شوید.</p>
+          <h3>آزمون چهار سؤالی</h3><form id="quizForm" class="interactive-only"><fieldset class="quiz-q" data-answer="b"><legend>۱. در RAG وظیفه بازیابی چیست؟</legend><label class="quiz-opt"><input type="radio" name="q1" value="a"> نوشتن متن نهایی برای کاربر</label><label class="quiz-opt"><input type="radio" name="q1" value="b"> پیدا کردن شواهد مرتبط از منابع مشخص</label><label class="quiz-opt"><input type="radio" name="q1" value="c"> تضمین حذف همه خطاهای مدل</label><div class="quiz-feedback" aria-live="polite"></div></fieldset><fieldset class="quiz-q" data-answer="c"><legend>۲. کدام جمله درباره شباهت کسینوسی درست است؟</legend><label class="quiz-opt"><input type="radio" name="q2" value="a"> همان درصد درست‌بودن پاسخ است.</label><label class="quiz-opt"><input type="radio" name="q2" value="b"> همیشه عددی بین صفر و صد است.</label><label class="quiz-opt"><input type="radio" name="q2" value="c"> جهت دو بردار غیرصفر را مقایسه می‌کند.</label><div class="quiz-feedback" aria-live="polite"></div></fieldset><fieldset class="quiz-q" data-answer="a"><legend>۳. برای اعمال شرط قطعی «بدون کافئین» چه روشی مناسب‌تر است؟</legend><label class="quiz-opt"><input type="radio" name="q3" value="a"> فیلتر بر اساس فراداده معتبر</label><label class="quiz-opt"><input type="radio" name="q3" value="b"> اعتماد به بالاترین امتیاز برداری</label><label class="quiz-opt"><input type="radio" name="q3" value="c"> حدس‌زدن از روی نام نوشیدنی</label><div class="quiz-feedback" aria-live="polite"></div></fieldset><fieldset class="quiz-q" data-answer="b"><legend>۴. Jev از نوع Noul چه خروجی می‌دهد؟</legend><label class="quiz-opt"><input type="radio" name="q4" value="a"> یک متن توضیحی طولانی</label><label class="quiz-opt"><input type="radio" name="q4" value="b"> احتمال بله برای یک گزاره مشخص</label><label class="quiz-opt"><input type="radio" name="q4" value="c"> نتیجه قطعی و بدون احتمال خطا</label><div class="quiz-feedback" aria-live="polite"></div></fieldset><div class="between" style="flex-wrap:wrap"><button type="submit" class="primary-btn">بررسی پاسخ‌ها</button><strong id="quizScore" aria-live="polite"></strong></div></form>
+          <h3>واژه‌نامه کوتاه</h3><div class="table-scroll"><table><thead><tr><th>اصطلاح</th><th>معنای ساده</th></tr></thead><tbody><tr><td><code>LLM</code></td><td>مدلی که متن را تحلیل یا تولید می‌کند.</td></tr><tr><td><code>RAG</code></td><td>روشی برای کمک گرفتن از سند هنگام پاسخ‌دادن.</td></tr><tr><td><code>Embedding</code></td><td>تبدیل متن به نمایش عددی مناسب جست‌وجو.</td></tr><tr><td><code>Vector DB</code></td><td>محل نگه‌داری و جست‌وجوی بردارها همراه فراداده.</td></tr><tr><td><code>HNSW</code></td><td>ساختار گرافی برای جست‌وجوی تقریبی همسایه‌های نزدیک.</td></tr><tr><td><code>Hybrid Search</code></td><td>ترکیب جست‌وجوی واژگانی و معنایی.</td></tr><tr><td><code>Reranking</code></td><td>بازچینی نتایج اولیه با ارزیابی دقیق‌تر.</td></tr><tr><td><code>Guardrail</code></td><td>کنترل‌هایی برای محدودکردن رفتار پرخطر یا نامعتبر.</td></tr><tr><td><code>Air-Gap</code></td><td>جداسازی کنترل‌شده یک محیط از شبکه‌های بیرونی.</td></tr><tr><td><code>Groundedness</code></td><td>میزان پشتیبانی ادعاهای پاسخ توسط شواهد.</td></tr></tbody></table></div>
+          <h3>منابع مطالعه و راستی‌آزمایی</h3><p class="section-lead">مطالب فنی این راهنما بر اساس مستندات عمومی تهیه شده‌اند. مثال‌ها و شبیه‌سازی‌ها ساخته‌شده برای آموزش‌اند و جایگزین ارزیابی روی داده واقعی نیستند.</p><div class="sources"><a class="source-link" href="https://typesafe.ai/" target="_blank" rel="noopener noreferrer"><span><strong>TypeSafe AI — معرفی رسمی Jev</strong><small>typesafe.ai</small></span><span aria-hidden="true">↗</span></a><a class="source-link" href="https://docs.typesafe.ai/" target="_blank" rel="noopener noreferrer"><span><strong>TypeSafe AI — مستندات مدل و API</strong><small>docs.typesafe.ai</small></span><span aria-hidden="true">↗</span></a><a class="source-link" href="https://qdrant.tech/course/beginners/module-2/hnsw/" target="_blank" rel="noopener noreferrer"><span><strong>Qdrant — سازوکار HNSW و محدودیت‌های آن</strong><small>qdrant.tech</small></span><span aria-hidden="true">↗</span></a><a class="source-link" href="https://qdrant.tech/documentation/search-patterns/vector-search-filtering/" target="_blank" rel="noopener noreferrer"><span><strong>Qdrant — فیلتر کردن در جست‌وجوی برداری</strong><small>qdrant.tech</small></span><span aria-hidden="true">↗</span></a><a class="source-link" href="https://huggingface.co/BAAI/bge-m3" target="_blank" rel="noopener noreferrer"><span><strong>BAAI — مشخصات مدل BGE-M3</strong><small>huggingface.co</small></span><span aria-hidden="true">↗</span></a></div>
+          <div class="callout info"><strong>یادداشت نسخه</strong><p>این سند یک راهنمای آموزشی است، نه مشخصات نهایی پیاده‌سازی حس‌کافه. انتخاب مدل، تنظیمات نهایی و معماری تولید باید بر اساس نیازهای پروژه، کیفیت داده، محدودیت حقوقی و آزمون عملی انجام شود.</p></div>
+        </section>
+
+        <nav class="chapter-pagination" aria-label="پیمایش فصل‌ها"><button type="button" id="prevChapter" class="secondary-btn">→ فصل قبل</button><span class="chapter-counter" id="chapterCounter">بخش ۱ از ۱۱</span><button type="button" id="nextChapter" class="secondary-btn">فصل بعد ←</button></nav>
+      </main>
+    </div>
+  </div>
+  <div class="search-modal" id="searchModal" hidden><div class="search-dialog" role="dialog" aria-modal="true" aria-label="جست‌وجو در راهنما"><div class="search-toolbar"><svg style="width:19px;flex-shrink:0;color:var(--accent)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><input id="searchInput" type="search" autocomplete="off" placeholder="جست‌وجو در ۱۱ بخش..." aria-label="عبارت جست‌وجو"><button type="button" id="closeSearch" class="icon-btn" aria-label="بستن جست‌وجو">×</button></div><div class="search-results" id="searchResults"></div><div class="search-bottom">برای جست‌وجو Ctrl+K و برای بستن Esc را بزنید.</div></div></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+    (() => {
+      'use strict';
+      const $ = (id) => document.getElementById(id);
+      const navButtons = [...document.querySelectorAll('.nav-item')];
+      const chapterIds = navButtons.map(item => item.dataset.target);
+      const chapters = chapterIds.map(id => $(id));
+      const safeStore = {
+        get(key) { try { return localStorage.getItem(key); } catch { return null; } },
+        set(key, value) { try { localStorage.setItem(key, value); } catch {} }
+      };
+      const storedVisited = (() => { try { const value = JSON.parse(safeStore.get('hessGuideVisited') || '[]'); return Array.isArray(value) ? value.filter(id => chapterIds.includes(id)) : []; } catch { return []; } })();
+      const visited = new Set(storedVisited);
+      let activeChapter = chapterIds[0];
+      let toastTimeout;
+      function showToast(message) {
+        const toast = $('toast'); toast.textContent = message; toast.classList.add('show');
+        clearTimeout(toastTimeout); toastTimeout = setTimeout(() => toast.classList.remove('show'), 2500);
+      }
+      function updateProgress() {
+        $('progressLabel').textContent = `${visited.size} / ${chapterIds.length}`;
+        $('progressFill').style.width = `${100 * visited.size / chapterIds.length}%`;
+        navButtons.forEach(button => button.querySelector('.nav-done').textContent = visited.has(button.dataset.target) ? '✓' : '');
+      }
+      function closeMenu() {
+        document.body.classList.remove('nav-open'); $('menuButton').setAttribute('aria-expanded', 'false');
+      }
+      function navigate(id, updateHash = true) {
+        if (!chapterIds.includes(id)) return;
+        activeChapter = id;
+        chapters.forEach(chapter => { chapter.hidden = chapter.id !== id; });
+        navButtons.forEach(button => { if (button.dataset.target === id) button.setAttribute('aria-current', 'page'); else button.removeAttribute('aria-current'); });
+        const currentButton = navButtons[chapterIds.indexOf(id)];
+        $('crumb').textContent = currentButton.querySelector('.nav-title').textContent;
+        visited.add(id); safeStore.set('hessGuideVisited', JSON.stringify([...visited])); updateProgress();
+        const index = chapterIds.indexOf(id);
+        $('chapterCounter').textContent = `بخش ${index + 1} از ${chapterIds.length}`;
+        $('prevChapter').disabled = index === 0; $('nextChapter').disabled = index === chapterIds.length - 1;
+        $('prevChapter').style.opacity = index === 0 ? '.38' : '1'; $('nextChapter').style.opacity = index === chapterIds.length - 1 ? '.38' : '1';
+        if (updateHash) { try { history.replaceState(null, '', '#' + id); } catch {} }
+        closeMenu(); closeSearch(); window.scrollTo({top:0,behavior:'instant'});
+      }
+      navButtons.forEach(button => button.addEventListener('click', () => navigate(button.dataset.target)));
+      document.querySelectorAll('[data-go]').forEach(button => button.addEventListener('click', () => navigate(button.dataset.go)));
+      $('prevChapter').addEventListener('click', () => navigate(chapterIds[chapterIds.indexOf(activeChapter) - 1]));
+      $('nextChapter').addEventListener('click', () => navigate(chapterIds[chapterIds.indexOf(activeChapter) + 1]));
+      $('menuButton').addEventListener('click', () => { const open = document.body.classList.toggle('nav-open'); $('menuButton').setAttribute('aria-expanded', String(open)); });
+      $('scrim').addEventListener('click', closeMenu);
+      function setTheme(theme) { const selected = theme === 'light' ? 'light' : 'dark'; document.documentElement.dataset.theme = selected; safeStore.set('hessGuideTheme', selected); $('themeButton').setAttribute('aria-label', selected === 'dark' ? 'فعال کردن تم روشن' : 'فعال کردن تم تیره'); }
+      setTheme(safeStore.get('hessGuideTheme') || 'dark');
+      $('themeButton').addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
+      $('printButton').addEventListener('click', () => window.print());
+      window.addEventListener('hashchange', () => { const target = decodeURIComponent(location.hash.slice(1)); if (chapterIds.includes(target)) navigate(target, false); });
+      navigate(chapterIds.includes(decodeURIComponent(location.hash.slice(1))) ? decodeURIComponent(location.hash.slice(1)) : chapterIds[0], false);
+
+      // Search is entirely client-side and never transmits the query.
+      const searchDocs = chapters.map((chapter, index) => ({
+        id:chapter.id, title:navButtons[index].querySelector('.nav-title').textContent,
+        body:(chapter.innerText || chapter.textContent || '').replace(/\s+/g,' ').trim()
+      }));
+      function displaySearchResults() {
+        const query = $('searchInput').value.trim().toLocaleLowerCase('fa');
+        const results = query ? searchDocs.filter(item => `${item.title} ${item.body}`.toLocaleLowerCase('fa').includes(query)) : searchDocs;
+        const holder = $('searchResults'); holder.replaceChildren();
+        if (!results.length) { const empty = document.createElement('p'); empty.style.padding = '17px'; empty.textContent = 'نتیجه‌ای پیدا نشد. عبارت کوتاه‌تری امتحان کنید.'; holder.append(empty); return; }
+        results.forEach(item => {
+          const button = document.createElement('button'); button.type='button'; button.className='search-result';
+          const title = document.createElement('strong'); title.textContent=item.title;
+          const sub = document.createElement('small');
+          const at = query ? item.body.toLocaleLowerCase('fa').indexOf(query) : -1;
+          sub.textContent = at >= 0 ? `…${item.body.substring(Math.max(0,at - 60),Math.min(item.body.length,at + 115))}…` : item.body.slice(0, 140) + '…';
+          button.append(title,sub); button.addEventListener('click',() => navigate(item.id)); holder.append(button);
+        });
+      }
+      function openSearch() { $('searchModal').hidden=false; $('searchInput').value=''; displaySearchResults(); $('searchInput').focus(); }
+      function closeSearch() { $('searchModal').hidden=true; }
+      $('searchButton').addEventListener('click', openSearch); $('closeSearch').addEventListener('click', closeSearch);
+      $('searchInput').addEventListener('input', displaySearchResults);
+      $('searchModal').addEventListener('click', (event) => { if (event.target === $('searchModal')) closeSearch(); });
+      document.addEventListener('keydown', (event) => {
+        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); openSearch(); }
+        if (event.key === 'Escape') { closeSearch(); closeMenu(); }
+        if (event.key === 'Tab' && !$('searchModal').hidden) {
+          const controls = [...$('searchModal').querySelectorAll('input,button')].filter(el => !el.disabled);
+          const first = controls[0], last = controls[controls.length - 1];
+          if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+          else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+        }
+      });
+      async function copyText(text) {
+        try { await navigator.clipboard.writeText(text); showToast('متن کپی شد.'); }
+        catch {
+          const input = document.createElement('textarea'); input.value=text; input.style.position='fixed'; input.style.opacity='0'; document.body.append(input); input.select();
+          let copied = false; try { copied = document.execCommand('copy'); } catch {} input.remove();
+          showToast(copied ? 'متن کپی شد.' : 'کپی خودکار مجاز نبود؛ متن را دستی انتخاب کنید.');
+        }
+      }
+      document.querySelectorAll('[data-copy]').forEach(button => button.addEventListener('click', () => copyText($(button.dataset.copy).textContent)));
+
+      // Real cosine calculation on user-controlled, nonzero 2D vectors.
+      function cosine(a,b) { const normA=Math.hypot(...a), normB=Math.hypot(...b); return normA < 1e-9 || normB < 1e-9 ? null : a.reduce((sum,v,i) => sum+v*b[i],0)/(normA*normB); }
+      function updateVectorDemo() {
+        const values=['ax','ay','bx','by'].map(id => Number($(id).value));
+        ['ax','ay','bx','by'].forEach((id,i) => $(id+'Value').textContent=values[i].toFixed(2));
+        const score=cosine(values.slice(0,2),values.slice(2));
+        $('cosineResult').textContent=score === null ? 'تعریف‌نشده' : score.toFixed(3);
+        $('cosineDescription').textContent=score===null ? 'یکی از بردارها صفر است و محاسبه کسینوسی تعریف نمی‌شود.' : score > .7 ? 'دو بردار از نظر جهت به هم نزدیک‌اند.' : score < -.7 ? 'دو بردار تقریباً خلاف جهت یکدیگرند.' : 'زاویه دو بردار را با جابه‌جایی اسلایدرها مقایسه کنید.';
+        [values.slice(0,2),values.slice(2)].forEach(([x,y],i) => {
+          const px=160+x*110, py=120-y*92, suffix=i===0?'A':'B';
+          const line=$('vec'+suffix); line.setAttribute('x2',px);line.setAttribute('y2',py);
+          $('tip'+suffix).setAttribute('cx',px);$('tip'+suffix).setAttribute('cy',py);
+          $('text'+suffix).setAttribute('x',Math.max(6,Math.min(px+8,305)));$('text'+suffix).setAttribute('y',Math.max(17,Math.min(py-7,225)));
+        });
+      }
+      ['ax','ay','bx','by'].forEach(id => $(id).addEventListener('input', updateVectorDemo)); updateVectorDemo();
+
+      // Educational data and handcrafted vectors: not real embeddings or real menu entries.
+      const sampleDocs = [
+        {id:'demo-101',title:'دمنوش نمونه بهار',text:'نوشیدنی گرم، گیاهی و بدون کافئین',v:[-.9,.72],stock:true,caffeineFree:true},
+        {id:'demo-102',title:'اسپرسوی نمونه',text:'قهوه گرم و دارای کافئین',v:[.95,.2],stock:true,caffeineFree:false},
+        {id:'demo-103',title:'نوشیدنی میوه‌ای نمونه',text:'نوشیدنی سرد و بدون کافئین',v:[-.4,-.94],stock:false,caffeineFree:true},
+        {id:'demo-104',title:'قهوه دمی نمونه',text:'قهوه دمی گرم و دارای کافئین',v:[.72,.64],stock:true,caffeineFree:false},
+        {id:'demo-105',title:'دمنوش نمونه آرام',text:'دمنوش گیاهی گرم، بدون کافئین و ناموجود',v:[-.76,.88],stock:false,caffeineFree:true},
+        {id:'demo-106',title:'آب‌میوه نمونه',text:'نوشیدنی میوه‌ای خنک و بدون کافئین',v:[-.58,-.7],stock:true,caffeineFree:true}
+      ];
+      function inferDemoVector(query) {
+        const text=query.replace(/ي/g,'ی').replace(/ك/g,'ک').toLocaleLowerCase('fa');
+        const wantsCaffeineFree=/(بدون\s*کافئین|بی\s*کافئین|دمنوش|گیاهی)/.test(text);
+        const wantsCold=/(سرد|خنک|یخ|اسموتی|آب\s*میوه)/.test(text);
+        const wantsCoffee=/(اسپرسو|قهوه|کافئین بالا|انرژی)/.test(text) && !wantsCaffeineFree;
+        if (wantsCoffee) return {v:wantsCold?[.82,-.38]:[.90,.38],description:'قهوه یا اسپرسو'};
+        if (wantsCaffeineFree) return {v:wantsCold?[-.56,-.88]:[-.83,.75],description:wantsCold?'بدون کافئین و سرد':'بدون کافئین و گرم'};
+        if (wantsCold) return {v:[-.46,-.85],description:'نوشیدنی سرد'};
+        return {v:[.2,.68],description:'درخواست عمومی؛ بردار پیش‌فرض'};
+      }
+      function buildSvgElement(tag,attributes) { const el=document.createElementNS('http://www.w3.org/2000/svg',tag);Object.entries(attributes).forEach(([key,value]) => el.setAttribute(key,String(value)));return el; }
+      function runDemo() {
+        const query=$('queryInput').value.trim(); if (!query) { $('retrievalResults').textContent='لطفاً یک پرسش وارد کنید.'; $('retrievalDots').replaceChildren(); return; }
+        const inferred=inferDemoVector(query), minimum=Number($('scoreThreshold').value), onlyStock=$('stockFilter').checked, onlyCaffeineFree=$('caffeineFilter').checked;
+        $('thresholdValue').textContent=minimum.toFixed(2);
+        $('queryInterpretation').textContent=`بردار نمایشی بر پایه تشخیص قانون‌محور «${inferred.description}» ساخته شد؛ این مدل زبانی نیست.`;
+        const ranked=sampleDocs.map(doc => ({...doc,score:cosine(inferred.v,doc.v)})).filter(doc => (!onlyStock || doc.stock) && (!onlyCaffeineFree || doc.caffeineFree) && doc.score!==null && doc.score>=minimum).sort((a,b) => b.score-a.score).slice(0,4);
+        const container=$('retrievalResults');container.replaceChildren();
+        if (!ranked.length) {const empty=document.createElement('div');empty.className='result-box';empty.textContent='سندی با این فیلترها و حداقل امتیاز پیدا نشد. در سامانه واقعی باید نبود پاسخ معتبر را اعلام کرد.';container.append(empty);}
+        ranked.forEach((doc,index) => {
+          const item=document.createElement('div');item.className='result-item';
+          const top=document.createElement('div');top.className='result-top';
+          const title=document.createElement('strong');title.textContent=`${index+1}. ${doc.title}`;
+          const score=document.createElement('span');score.className='result-score';score.textContent=doc.score.toFixed(3);
+          const desc=document.createElement('p');desc.textContent=doc.text;
+          const meta=document.createElement('div');meta.className='result-meta';meta.textContent=`منبع فرضی: ${doc.id} · موجودی: ${doc.stock?'بله':'خیر'} · بدون کافئین: ${doc.caffeineFree?'بله':'خیر'}`;
+          top.append(title,score);item.append(top,desc,meta);container.append(item);
+        });
+        const dots=$('retrievalDots');dots.replaceChildren();
+        sampleDocs.forEach((doc,index) => {const cx=160+doc.v[0]*110,cy=120-doc.v[1]*93;
+          const circle=buildSvgElement('circle',{cx,cy,r:ranked.some(item => item.id===doc.id)?7:5,fill:'var(--teal)',opacity:ranked.some(item=>item.id===doc.id)?1:.32});
+          const title=buildSvgElement('title',{});title.textContent=doc.title;circle.append(title);dots.append(circle);
+          const label=buildSvgElement('text',{x:Math.min(303,cx+7),y:Math.max(14,cy-7),fill:'var(--sub)','font-size':10});label.textContent=String(index+1);dots.append(label);
+        });
+        const x=160+inferred.v[0]*110,y=120-inferred.v[1]*93;
+        dots.append(buildSvgElement('circle',{cx:x,cy:y,r:9,fill:'none',stroke:'var(--accent)','stroke-width':2.5}));
+        dots.append(buildSvgElement('circle',{cx:x,cy:y,r:4,fill:'var(--accent)'}));
+      }
+      $('scoreThreshold').addEventListener('input',() => { $('thresholdValue').textContent=Number($('scoreThreshold').value).toFixed(2); });
+      $('runRetrieval').addEventListener('click',runDemo);runDemo();
+
+      const jevCases={
+        choice:{title:'Choice / انتخاب مسیر',question:'وضعیت: «برای عصر یک دمنوش می‌خواهم». سؤال: این درخواست به کدام دسته راهنمایی شود؟',use:'روتینگ درخواست بین دسته‌های از پیش مشخص‌شده، همراه گزینه «سایر» برای حالت‌های نامشخص.',value:{type:'choice',choice:'herbal',probabilities:{herbal:.87,coffee:.05,other:.08},confidence:.84}},
+        score:{title:'Score / ارزیابی ارتباط',question:'وضعیت: یک قطعه متن بازیابی‌شده و سؤال مشتری. معیار: ارتباط شاهد در سطوح ۰ تا ۳ چقدر است؟',use:'اولویت‌بندی یا علامت‌گذاری سندها برای بررسی بیشتر؛ نه اثبات حقیقت آن‌ها.',value:{type:'score',score:2.4,legend:['unrelated','weak','useful','direct'],confidence:.77}},
+        noul:{title:'Noul / برآورد یک گزاره',question:'وضعیت: «لطفاً حتماً بدون کافئین باشد». گزاره: آیا کاربر شرط بدون کافئین را صریح بیان کرده؟',use:'یک سیگنال کمکی برای تشخیص شرط؛ اجرای فیلتر نهایی همچنان بر اساس داده ساخت‌یافته و قانون قطعی است.',value:{type:'noul',noul:.96}}
+      };
+      function displayJev(key) {const demo=jevCases[key];if(!demo)return;
+        document.querySelectorAll('[data-jev]').forEach(btn => btn.setAttribute('aria-pressed',String(btn.dataset.jev===key)));
+        $('jevQuestionTitle').textContent=demo.title;$('jevQuestionText').textContent=demo.question;$('jevUseCase').textContent=demo.use;$('jevOutput').textContent=JSON.stringify(demo.value,null,2);
+      }
+      document.querySelectorAll('[data-jev]').forEach(button => button.addEventListener('click',() => displayJev(button.dataset.jev)));displayJev('choice');
+
+      const checklist=[...$('releaseChecklist').querySelectorAll('input[type=checkbox]')];
+      const storedChecks=(()=>{try{return JSON.parse(safeStore.get('hessGuideChecklist')||'[]');}catch{return [];}})();
+      checklist.forEach(box => {box.checked=Array.isArray(storedChecks)&&storedChecks.includes(box.id);box.addEventListener('change',()=>{safeStore.set('hessGuideChecklist',JSON.stringify(checklist.filter(item=>item.checked).map(item=>item.id)));updateChecklist();});});
+      function updateChecklist() {$('checklistCount').textContent=`${checklist.filter(item=>item.checked).length} از ${checklist.length} تکمیل`;}; updateChecklist();
+      const quizDetails=['بازیابی ابتدا شواهد مناسب را پیدا می‌کند؛ تولید متن مرحله جداگانه است.','کسینوس جهت بردارها را می‌سنجد و معادل احتمال درست‌بودن پاسخ نیست.','شرط قطعی را باید با فیلتر روی فراداده قابل‌اعتماد اعمال کرد.','Noul احتمال بله را می‌دهد و حتی احتمال بالا، ضمانت صحت نیست.'];
+      $('quizForm').addEventListener('submit',event=>{event.preventDefault();let score=0;let answered=0;
+        [...$('quizForm').querySelectorAll('.quiz-q')].forEach((fieldset,index)=>{
+          const chosen=fieldset.querySelector('input:checked');const feedback=fieldset.querySelector('.quiz-feedback');
+          if(chosen){answered++;if(chosen.value===fieldset.dataset.answer){score++;feedback.style.color='var(--teal)';feedback.textContent='درست است. '+quizDetails[index];}else{feedback.style.color='var(--danger)';feedback.textContent='نیاز به مرور: '+quizDetails[index];}}
+          else{feedback.style.color='var(--muted)';feedback.textContent='برای این سؤال پاسخی انتخاب نشده است.';}
+        });
+        $('quizScore').textContent=`نتیجه: ${score} از ${quizDetails.length} · پاسخ‌داده‌شده: ${answered}`;
+      });
+    })();
+  </script>
+</body>
+</html>
